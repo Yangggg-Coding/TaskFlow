@@ -1,16 +1,74 @@
-# React + Vite
+# TaskFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+### Manage your tasks. Stay organized. Get things done.
 
-Currently, two official plugins are available:
+TaskFlow is a task management application designed to help users organize their daily activities, manage priorities, and keep track of their progress in one place.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Task Management** – Create, edit, delete, and organize tasks.
+- **Task Priorities** – Set priorities to focus on what matters most.
+- **Task Tracking** – Monitor task progress and completion.
+- **Search & Filter** – Find tasks quickly and organize your workflow.
+- **Responsive Design** – Enjoy a consistent experience across different screen sizes.
+- **Clean Interface** – Simple and intuitive user experience.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+<!-- Update this section to match the technologies actually used. -->
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- JavaScript
+- Tailwind CSS
+- [Add your database or backend if applicable]
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Yangggg-Coding/TaskFlow.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd TaskFlow
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open the local URL provided by Vite in your browser.
+
+## Project Goals
+
+TaskFlow was built as a practical development project to improve skills in frontend development, application architecture, and building useful user experiences.
+
+## Future Improvements
+
+- User authentication
+- Task deadlines and reminders
+- Dashboard analytics
+- Team collaboration
+- Dark and light themes
+
+## Author
+
+**Yangggg-Coding**
+
+- GitHub: [@Yangggg-Coding](https://github.com/Yangggg-Coding)
+
+---
+
+If you find this project interesting, consider giving it a ⭐ on GitHub!
+
