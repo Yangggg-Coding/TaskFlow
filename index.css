@@ -14,7 +14,7 @@
 }
 
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacTahoma, "Segoe UI", sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--color-text);
   background: var(--color-page);
   font-synthesis: none;
