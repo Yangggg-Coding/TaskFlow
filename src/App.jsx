@@ -1,9 +1,10 @@
-import { Board } from "./components/Board";
+
+import { SideBar } from "./layout/Sidebar";
 
 function App() {
   return (
     <>
-      <Board />
+      <SideBar />
     </>
   );
 }
