@@ -83,7 +83,7 @@
             <p className="mt-0.5 text-xs text-muted">Organize your work</p>
           </div>
         </div>
-
+        
         <nav aria-label="Main navigation" className="flex-1 space-y-5">
           {navigationGroups.map((group, groupIndex) => (
             <div key={group.title ?? `group-${groupIndex}`} className="space-y-2">
