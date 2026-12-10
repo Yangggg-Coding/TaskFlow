@@ -121,9 +121,9 @@ export function Board({ page }: BoardProps) {
   const todayLabel = getTodayLabel();
 
   return (
-    <main className="min-h-screen min-w-0 flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-10">
+    <main className="min-h-screen min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between gap-4 border-b border-border pb-5">
+        <header className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>
             <span aria-hidden="true">/</span>
@@ -144,13 +144,12 @@ export function Board({ page }: BoardProps) {
           </div>
         </header>
 
-        <section className="flex flex-wrap items-end justify-between gap-5 py-8">
+        <section className="flex flex-wrap items-end justify-between gap-4 py-5">
           <div>
-            <p className="mb-2 text-sm font-medium text-muted">{todayLabel}</p>
             <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
               {page === "Dashboard" ? "My board" : "Tasks"}
             </h1>
-            <p className="mt-2 text-sm text-muted sm:text-base">
+            <p className="mt-1.5 text-sm text-muted sm:text-base">
               {page === "Dashboard"
                 ? "A clear view of what needs doing."
                 : "Everything you're keeping track of, in one place."}

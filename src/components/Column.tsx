@@ -25,7 +25,7 @@ export function Column({
     <section
       aria-labelledby={columnId}
       aria-label={`${status} column`}
-      className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-100 p-3"
+      className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-100 p-2.5"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -33,7 +33,7 @@ export function Column({
         if (Number.isInteger(taskId)) onMoveTask(taskId, status);
       }}
     >
-      <header className="flex items-center justify-between px-1 pb-3">
+      <header className="flex items-center justify-between px-1 pb-2">
         <h3 id={columnId} className="text-sm font-semibold">
           {status}
         </h3>
@@ -55,7 +55,7 @@ export function Column({
       </ul>
 
       {tasks.length === 0 && (
-        <p className="rounded-lg border border-dashed border-neutral-300 bg-white/70 px-3 py-5 text-center text-xs text-muted">
+        <p className="rounded-lg border border-dashed border-neutral-300 bg-white/70 px-3 py-4 text-center text-xs text-muted">
           No cards here yet
         </p>
       )}

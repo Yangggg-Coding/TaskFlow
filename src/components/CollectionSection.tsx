@@ -74,7 +74,7 @@ export function CollectionSection({ page }: { page: CollectionPage }) {
           ))}
         </ul>
       ) : (
-        <p className="px-5 py-8 text-sm text-muted">
+        <p className="px-5 py-6 text-sm text-muted">
           Nothing here yet. Add your first {itemName} above.
         </p>
       )}

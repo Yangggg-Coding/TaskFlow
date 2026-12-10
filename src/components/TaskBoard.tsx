@@ -53,20 +53,17 @@ export function TaskBoard({
   };
 
   return (
-    <section className="mt-8" aria-labelledby="task-board-title">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="mt-5" aria-labelledby="task-board-title">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2
             id="task-board-title"
-            className="text-lg font-semibold tracking-tight"
+            className="text-base font-semibold tracking-tight"
           >
-            Board
+            Tasks
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Drag a card to move it, or change its status below.
-          </p>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           <FilterBar
             filter={filter}
             search={search}
@@ -93,7 +90,7 @@ export function TaskBoard({
         />
       )}
 
-      <div className="mt-5 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {(filter === "All" ? TASK_STATUSES : [filter]).map((status) => (
           <Column
             key={status}

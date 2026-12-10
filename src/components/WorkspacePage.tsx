@@ -53,9 +53,9 @@ export function WorkspacePage({
     value === "Products" || value === "Team" || value === "Clients";
 
   return (
-    <main className="min-h-screen min-w-0 flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-10">
+    <main className="min-h-screen min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between gap-4 border-b border-border pb-5">
+        <header className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>
             <span aria-hidden="true">/</span>
@@ -66,14 +66,11 @@ export function WorkspacePage({
           </span>
         </header>
 
-        <section className="py-8">
-          <p className="mb-2 text-sm font-medium text-muted">
-            Personal workspace
-          </p>
+        <section className="py-5">
           <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
             {page}
           </h1>
-          <p className="mt-2 text-sm text-muted sm:text-base">
+          <p className="mt-1.5 text-sm text-muted sm:text-base">
             {descriptions[page]}
           </p>
         </section>
@@ -89,7 +86,7 @@ export function WorkspacePage({
                 {activity.map((entry) => (
                   <li
                     key={entry.id}
-                    className="flex items-center justify-between gap-4 px-5 py-4"
+                    className="flex items-center justify-between gap-4 px-5 py-3"
                   >
                     <span className="text-sm">{entry.message}</span>
                     <time className="shrink-0 text-xs text-muted">
@@ -99,7 +96,7 @@ export function WorkspacePage({
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-8 text-sm text-muted">
+              <p className="px-5 py-6 text-sm text-muted">
                 Your task updates will show up here.
               </p>
             )}
@@ -116,7 +113,7 @@ export function WorkspacePage({
               value={note}
               onChange={(event) => onNoteChange(event.target.value)}
               placeholder="Write something you want to remember..."
-              rows={9}
+              rows={6}
               className="mt-3 w-full resize-y rounded-xl border border-border bg-page/50 p-4 text-sm leading-6 outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
             />
             <p className="mt-2 text-xs text-muted">
@@ -128,7 +125,7 @@ export function WorkspacePage({
         {page === "Report" && (
           <section className="max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6">
             <h2 className="text-sm font-semibold">Task summary</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
                 { label: "To do", value: todoCount },
                 { label: "In progress", value: inProgressCount },
@@ -140,7 +137,7 @@ export function WorkspacePage({
                 </div>
               ))}
             </div>
-            <div className="mt-6">
+            <div className="mt-5">
               <div className="flex justify-between text-sm">
                 <span>Overall completion</span>
                 <span className="text-muted">{progress}%</span>
@@ -193,7 +190,7 @@ export function WorkspacePage({
               <LifeBuoy aria-hidden="true" className="h-4 w-4 text-muted" />
               <h2 className="text-sm font-semibold">A few quick tips</h2>
             </div>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-muted">
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
               <li>Use the task filters to narrow down your list.</li>
               <li>Drag cards between columns or use the status menu.</li>
               <li>Your tasks and notes stay saved in this browser.</li>

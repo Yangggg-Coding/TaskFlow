@@ -18,7 +18,7 @@ export function BoardSummary({
       aria-label="Task summary"
       className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0"
     >
-      <div className="px-5 py-4 sm:px-6">
+      <div className="px-4 py-3 sm:px-5">
         <p className="text-sm text-muted">Still on the list</p>
         <p className="mt-1 text-2xl font-semibold tracking-tight">
           {remainingCount}
@@ -27,7 +27,7 @@ export function BoardSummary({
           </span>
         </p>
       </div>
-      <div className="px-5 py-4 sm:px-6">
+      <div className="px-4 py-3 sm:px-5">
         <p className="text-sm text-muted">In progress</p>
         <p className="mt-1 text-2xl font-semibold tracking-tight">
           {inProgressCount}
@@ -36,7 +36,7 @@ export function BoardSummary({
           </span>
         </p>
       </div>
-      <div className="px-5 py-4 sm:px-6">
+      <div className="px-4 py-3 sm:px-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted">Finished</p>
           <span className="text-sm font-medium text-text">
@@ -44,7 +44,7 @@ export function BoardSummary({
           </span>
         </div>
         <div
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-page"
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-page"
           role="progressbar"
           aria-label="Tasks finished"
           aria-valuemin={0}

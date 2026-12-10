@@ -17,8 +17,8 @@ export function FilterBar({
   onSearchChange,
 }: FilterBarProps) {
   return (
-    <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-      <label className="relative min-w-50 flex-1 sm:w-56 sm:flex-none">
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+      <label className="relative min-w-40 flex-1 sm:w-44 sm:flex-none">
         <span className="sr-only">Search tasks</span>
         <Search
           aria-hidden="true"
@@ -34,7 +34,7 @@ export function FilterBar({
       </label>
       <div
         aria-label="Filter tasks"
-        className="flex gap-1 rounded-lg border border-border bg-white p-1"
+        className="flex gap-0.5 rounded-lg border border-border bg-white p-0.5"
       >
         {filters.map((item) => (
           <button
@@ -42,7 +42,7 @@ export function FilterBar({
             type="button"
             aria-pressed={filter === item}
             onClick={() => onFilterChange(item)}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
               filter === item
                 ? "bg-black text-white"
                 : "text-muted hover:bg-neutral-100 hover:text-black"
