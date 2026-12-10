@@ -26,7 +26,7 @@ export function CollectionSection({ page }: { page: CollectionPage }) {
     page === "Team" ? "person" : page.slice(0, -1).toLowerCase();
 
   return (
-    <section className="max-w-3xl overflow-hidden rounded-2xl border border-border bg-card">
+    <section className="w-full overflow-hidden rounded-2xl border border-border bg-card">
       <form
         onSubmit={addItem}
         className="flex gap-2 border-b border-border p-4 sm:p-5"

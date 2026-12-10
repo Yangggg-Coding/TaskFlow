@@ -57,7 +57,7 @@ export function WorkspacePage({
 
   return (
     <main className="min-h-screen min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-[1600px]">
         <header className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>
@@ -79,7 +79,7 @@ export function WorkspacePage({
         </section>
 
         {page === "Activities" && (
-          <section className="max-w-3xl rounded-2xl border border-border bg-card">
+          <section className="w-full rounded-2xl border border-border bg-card">
             <div className="flex items-center gap-2 border-b border-border px-5 py-4">
               <Activity aria-hidden="true" className="h-4 w-4 text-muted" />
               <h2 className="text-sm font-semibold">Recent activity</h2>
@@ -107,7 +107,7 @@ export function WorkspacePage({
         )}
 
         {page === "Note" && (
-          <section className="max-w-3xl rounded-2xl border border-border bg-card p-5">
+          <section className="w-full rounded-2xl border border-border bg-card p-5">
             <label htmlFor="workspace-note" className="text-sm font-semibold">
               Your note
             </label>
@@ -126,7 +126,7 @@ export function WorkspacePage({
         )}
 
         {page === "Report" && (
-          <section className="max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <section className="w-full rounded-2xl border border-border bg-card p-5 sm:p-6">
             <h2 className="text-sm font-semibold">Task summary</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
@@ -165,7 +165,7 @@ export function WorkspacePage({
         )}
 
         {page === "Support" && (
-          <section className="max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <section className="w-full rounded-2xl border border-border bg-card p-5 sm:p-6">
             <div className="flex items-center gap-2">
               <LifeBuoy aria-hidden="true" className="h-4 w-4 text-muted" />
               <h2 className="text-sm font-semibold">A few quick tips</h2>

@@ -130,7 +130,7 @@ export function Board({
 
   return (
     <main className="min-h-screen min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-[1600px]">
         <header className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>

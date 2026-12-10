@@ -34,7 +34,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
   return (
     <form
       onSubmit={submit}
-      className="mt-4 max-w-3xl rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5"
+      className="mt-4 w-full rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold">{task ? "Edit card" : "Add a card"}</h3>

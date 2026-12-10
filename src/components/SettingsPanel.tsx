@@ -15,7 +15,7 @@ export function SettingsPanel({
   onSidebarWidthChange,
 }: SettingsPanelProps) {
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="w-full space-y-4">
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start gap-3">
           <SlidersHorizontal
