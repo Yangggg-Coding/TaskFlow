@@ -46,6 +46,10 @@ const navigationGroups: { title?: string; items: NavItem[] }[] = [
   },
 ];
 
+const MIN_SIDEBAR_WIDTH = 200;
+const MAX_SIDEBAR_WIDTH = 480;
+const DEFAULT_SIDEBAR_WIDTH = 288;
+
 function SidebarItem({
   label,
   icon,
@@ -74,6 +78,8 @@ function SidebarItem({
 export function SideBar() {
   const [activeItem, setActiveItem] = useState("Dashboard");
   const [isOpen, setIsOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
+  const [isResizing, setIsResizing] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -120,10 +126,51 @@ export function SideBar() {
 
       <aside
         aria-label="Sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex min-h-dvh w-70px max-w-[85vw] flex-col border-r border-border bg-card px-5 py-5 text-text shadow-2xl transition-transform duration-300 ease-out sm:static sm:z-auto sm:w-72 sm:max-w-none sm:shadow-none ${
-          isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
+        style={{ width: `${sidebarWidth}px` }}
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-dvh max-w-[85vw] flex-col border-r border-border bg-card px-5 py-5 text-text shadow-2xl transition-transform duration-300 ease-out sm:static sm:z-auto sm:max-w-none sm:shadow-none ${
+          isOpen
+            ? "translate-x-0"
+            : "-translate-x-full invisible sm:visible sm:translate-x-0"
         }`}
       >
+        <div
+          role="separator"
+          aria-label="Resize sidebar"
+          aria-orientation="vertical"
+          aria-valuemin={MIN_SIDEBAR_WIDTH}
+          aria-valuemax={MAX_SIDEBAR_WIDTH}
+          aria-valuenow={sidebarWidth}
+          tabIndex={0}
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setIsResizing(true);
+          }}
+          onPointerMove={(event) => {
+            if (!isResizing) return;
+            setSidebarWidth(
+              Math.max(
+                MIN_SIDEBAR_WIDTH,
+                Math.min(MAX_SIDEBAR_WIDTH, event.clientX),
+              ),
+            );
+          }}
+          onPointerUp={() => setIsResizing(false)}
+          onPointerCancel={() => setIsResizing(false)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const change = event.key === "ArrowLeft" ? -16 : 16;
+            setSidebarWidth((width) =>
+              Math.max(
+                MIN_SIDEBAR_WIDTH,
+                Math.min(MAX_SIDEBAR_WIDTH, width + change),
+              ),
+            );
+          }}
+          className={`absolute right-0 top-0 z-10 hidden h-full w-1.5 translate-x-1/2 cursor-col-resize touch-none sm:block ${
+            isResizing ? "bg-accent/30" : "hover:bg-accent/20"
+          } focus-visible:outline-2 focus-visible:outline-accent`}
+        />
         <div className="mb-8 flex items-center gap-3 px-1">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-indigo-200">
             <LayoutGrid
