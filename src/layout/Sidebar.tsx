@@ -17,9 +17,21 @@ import {
 } from "lucide-react";
 
 type NavItem = {
-  label: string;
+  label: NavigationPage;
   icon: LucideIcon;
 };
+
+export type NavigationPage =
+  | "Tasks"
+  | "Activities"
+  | "Dashboard"
+  | "Note"
+  | "Products"
+  | "Report"
+  | "Team"
+  | "Clients"
+  | "Setting"
+  | "Support";
 
 const navigationGroups: { title?: string; items: NavItem[] }[] = [
   {
@@ -61,7 +73,7 @@ function SidebarItem({
   return (
     <button
       type="button"
-      aria-pressed={active}
+      aria-current={active ? "page" : undefined}
       onClick={onSelect}
       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         active
@@ -75,8 +87,12 @@ function SidebarItem({
   );
 }
 
-export function SideBar() {
-  const [activeItem, setActiveItem] = useState("Dashboard");
+type SideBarProps = {
+  activeItem: NavigationPage;
+  onNavigate: (page: NavigationPage) => void;
+};
+
+export function SideBar({ activeItem, onNavigate }: SideBarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
   const [isResizing, setIsResizing] = useState(false);
@@ -98,8 +114,8 @@ export function SideBar() {
     };
   }, [isOpen]);
 
-  const selectItem = (label: string) => {
-    setActiveItem(label);
+  const selectItem = (label: NavigationPage) => {
+    onNavigate(label);
     setIsOpen(false);
   };
 
@@ -180,7 +196,7 @@ export function SideBar() {
             />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-bold tracking-tight">TaskFlow</h1>
+            <p className="text-lg font-bold tracking-tight">TaskFlow</p>
             <p className="mt-0.5 text-xs text-muted">Organize your work</p>
           </div>
           <button

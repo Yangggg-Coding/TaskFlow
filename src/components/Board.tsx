@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  Activity,
   ArrowUpRight,
   CalendarDays,
   Check,
   Circle,
   Clock3,
+  FileText,
+  LifeBuoy,
   Plus,
   Search,
+  Settings,
 } from "lucide-react";
 import { getStorage, setStorage } from "../hooks/useLocalStroage";
+import type { NavigationPage } from "../layout/Sidebar";
 
 type TaskStatus = "To do" | "In progress" | "Done";
 type TaskPriority = "Low" | "Medium" | "High";
@@ -20,43 +25,13 @@ type BoardTask = {
   status: TaskStatus;
   priority: TaskPriority;
 };
+type ActivityEntry = { id: number; message: string; time: string };
+type CollectionPage = Extract<NavigationPage, "Products" | "Team" | "Clients">;
 
 const STORAGE_KEY = "taskflow.tasks";
+const ACTIVITY_KEY = "taskflow.activity";
 
-const starterTasks: BoardTask[] = [
-  {
-    id: 1,
-    title: "Send Maya the revised proposal",
-    detail: "Add the notes from yesterday's call before sending.",
-    time: "9:30",
-    status: "Done",
-    priority: "High",
-  },
-  {
-    id: 2,
-    title: "Review the onboarding flow",
-    detail: "Check the first-run screens on mobile, too.",
-    time: "11:00",
-    status: "In progress",
-    priority: "High",
-  },
-  {
-    id: 3,
-    title: "Write up the support handoff",
-    detail: "Keep it short enough to scan between meetings.",
-    time: "13:30",
-    status: "To do",
-    priority: "Medium",
-  },
-  {
-    id: 4,
-    title: "Book a check-in with Leo",
-    detail: "Find a slot that works for both teams.",
-    time: "15:00",
-    status: "To do",
-    priority: "Low",
-  },
-];
+const starterTasks: BoardTask[] = [];
 
 const filters: Array<"All" | TaskStatus> = [
   "All",
@@ -71,9 +46,29 @@ const todayLabel = new Intl.DateTimeFormat("en", {
   day: "numeric",
 }).format(new Date());
 
-export function Board() {
-  const [tasks, setTasks] = useState<BoardTask[]>(() =>
-    getStorage<BoardTask[] | null>(STORAGE_KEY, null) ?? starterTasks,
+const sectionDescriptions: Record<
+  Exclude<NavigationPage, "Dashboard" | "Tasks">,
+  string
+> = {
+  Activities: "A running record of the changes you make to your tasks.",
+  Note: "A place to leave yourself a note and pick up where you left off.",
+  Products: "Keep track of the products you're working on.",
+  Report: "A straightforward look at how your tasks are moving.",
+  Team: "Keep the people you work with close at hand.",
+  Clients: "A simple place to keep your client list.",
+  Setting: "A few details about how to use your workspace.",
+  Support: "Quick answers to common TaskFlow questions.",
+};
+
+export function Board({ page }: { page: NavigationPage }) {
+  const [tasks, setTasks] = useState<BoardTask[]>(
+    () => getStorage<BoardTask[] | null>(STORAGE_KEY, null) ?? starterTasks,
+  );
+  const [activity, setActivity] = useState<ActivityEntry[]>(() =>
+    getStorage<ActivityEntry[]>(ACTIVITY_KEY, []),
+  );
+  const [note, setNote] = useState(() =>
+    getStorage<string>("taskflow.note", ""),
   );
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [search, setSearch] = useState("");
@@ -83,6 +78,18 @@ export function Board() {
   useEffect(() => {
     setStorage(STORAGE_KEY, tasks);
   }, [tasks]);
+
+  useEffect(() => {
+    setStorage(ACTIVITY_KEY, activity);
+  }, [activity]);
+
+  useEffect(() => {
+    setStorage("taskflow.note", note);
+  }, [note]);
+
+  useEffect(() => {
+    document.title = `${page} | TaskFlow`;
+  }, [page]);
 
   const visibleTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -101,10 +108,12 @@ export function Board() {
     (task) => task.status === "In progress",
   ).length;
   const remainingCount = tasks.length - doneCount;
-  const progress = tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+  const progress =
+    tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
   const nextTask = tasks.find((task) => task.status !== "Done");
 
   const toggleTask = (id: number) => {
+    const task = tasks.find((item) => item.id === id);
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.id === id
@@ -112,6 +121,22 @@ export function Board() {
           : task,
       ),
     );
+    if (task) {
+      setActivity((currentActivity) => [
+        {
+          id: Date.now(),
+          message:
+            task.status === "Done"
+              ? `Reopened "${task.title}"`
+              : `Completed "${task.title}"`,
+          time: new Date().toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }),
+        },
+        ...currentActivity,
+      ]);
+    }
   };
 
   const addTask = (event: FormEvent<HTMLFormElement>) => {
@@ -130,9 +155,260 @@ export function Board() {
         priority: "Medium",
       },
     ]);
+    setActivity((currentActivity) => [
+      {
+        id: Date.now(),
+        message: `Added "${title}"`,
+        time: new Date().toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      },
+      ...currentActivity,
+    ]);
     setNewTaskTitle("");
     setIsAdding(false);
   };
+
+  if (page !== "Dashboard" && page !== "Tasks") {
+    return (
+      <main className="min-h-screen min-w-0 flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-6xl">
+          <header className="flex items-center justify-between gap-4 border-b border-border pb-5">
+            <div className="flex items-center gap-2 text-sm text-muted">
+              <span>Personal workspace</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-text">{page}</span>
+            </div>
+            <span className="hidden text-sm text-muted sm:inline">
+              {todayLabel}
+            </span>
+          </header>
+
+          <section className="py-8">
+            <p className="mb-2 text-sm font-medium text-accent">
+              Personal workspace
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+              {page}
+            </h1>
+            <p className="mt-2 text-sm text-muted sm:text-base">
+              {sectionDescriptions[page]}
+            </p>
+          </section>
+
+          {page === "Activities" && (
+            <section className="max-w-3xl rounded-2xl border border-border bg-card">
+              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+                <Activity aria-hidden="true" className="h-4 w-4 text-muted" />
+                <h2 className="text-sm font-semibold">Recent activity</h2>
+              </div>
+              {activity.length ? (
+                <ul className="divide-y divide-border">
+                  {activity.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-center justify-between gap-4 px-5 py-4"
+                    >
+                      <span className="text-sm">{entry.message}</span>
+                      <time className="shrink-0 text-xs text-muted">
+                        {entry.time}
+                      </time>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-5 py-8 text-sm text-muted">
+                  Your task updates will show up here.
+                </p>
+              )}
+            </section>
+          )}
+
+          {page === "Note" && (
+            <section className="max-w-3xl rounded-2xl border border-border bg-card p-5">
+              <label htmlFor="workspace-note" className="text-sm font-semibold">
+                Your note
+              </label>
+              <textarea
+                id="workspace-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="Write something you want to remember..."
+                rows={9}
+                className="mt-3 w-full resize-y rounded-xl border border-border bg-page/50 p-4 text-sm leading-6 outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
+              />
+              <p className="mt-2 text-xs text-muted">
+                Saved automatically on this device.
+              </p>
+            </section>
+          )}
+
+          {page === "Report" && (
+            <section className="max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <h2 className="text-sm font-semibold">Task summary</h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                {[
+                  {
+                    label: "To do",
+                    value: tasks.filter((task) => task.status === "To do")
+                      .length,
+                  },
+                  { label: "In progress", value: inProgressCount },
+                  { label: "Done", value: doneCount },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-xl bg-page p-4">
+                    <p className="text-sm text-muted">{item.label}</p>
+                    <p className="mt-2 text-2xl font-semibold">{item.value}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6">
+                <div className="flex justify-between text-sm">
+                  <span>Overall completion</span>
+                  <span className="text-muted">{progress}%</span>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-page">
+                  <div
+                    className="h-full rounded-full bg-accent"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {(page === "Products" || page === "Team" || page === "Clients") && (
+            <CollectionSection page={page} />
+          )}
+
+          {page === "Setting" && (
+            <section className="max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
+              <div className="flex items-start gap-3 p-5">
+                <Settings
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 text-muted"
+                />
+                <div>
+                  <h2 className="text-sm font-semibold">Resize the sidebar</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted">
+                    Drag its right edge on desktop, or focus the divider and
+                    use the left and right arrow keys.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-5">
+                <FileText
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 text-muted"
+                />
+                <div>
+                  <h2 className="text-sm font-semibold">Your data</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted">
+                    Tasks and notes are stored in this browser on this device.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {page === "Support" && (
+            <section className="max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <div className="flex items-center gap-2">
+                <LifeBuoy
+                  aria-hidden="true"
+                  className="h-4 w-4 text-muted"
+                />
+                <h2 className="text-sm font-semibold">A few quick tips</h2>
+              </div>
+              <ul className="mt-4 space-y-3 text-sm leading-6 text-muted">
+                <li>Use the task filters to narrow down your list.</li>
+                <li>Select the circle beside a task to mark it done.</li>
+                <li>Your tasks and notes stay saved in this browser.</li>
+              </ul>
+            </section>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  function CollectionSection({ page }: { page: CollectionPage }) {
+    const storageKey = `taskflow.${page.toLowerCase()}`;
+    const [items, setItems] = useState<string[]>(() =>
+      getStorage<string[]>(storageKey, []),
+    );
+    const [newItem, setNewItem] = useState("");
+
+    useEffect(() => {
+      setStorage(storageKey, items);
+    }, [items, storageKey]);
+
+    const addItem = (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const name = newItem.trim();
+      if (!name) return;
+      setItems((currentItems) => [...currentItems, name]);
+      setNewItem("");
+    };
+
+    const itemName = page === "Team" ? "person" : page.slice(0, -1).toLowerCase();
+
+    return (
+      <section className="max-w-3xl overflow-hidden rounded-2xl border border-border bg-card">
+        <form
+          onSubmit={addItem}
+          className="flex gap-2 border-b border-border p-4 sm:p-5"
+        >
+          <label className="sr-only" htmlFor={`new-${page.toLowerCase()}`}>
+            {itemName} name
+          </label>
+          <input
+            id={`new-${page.toLowerCase()}`}
+            value={newItem}
+            onChange={(event) => setNewItem(event.target.value)}
+            placeholder={`Add a ${itemName}`}
+            className="h-10 min-w-0 flex-1 rounded-lg border border-border px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
+          />
+          <button
+            type="submit"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-text px-3 text-sm font-medium text-white hover:bg-slate-700"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Add
+          </button>
+        </form>
+        {items.length > 0 ? (
+          <ul className="divide-y divide-border">
+            {items.map((item, index) => (
+              <li
+                key={`${item}-${index}`}
+                className="flex items-center justify-between gap-3 px-5 py-3.5"
+              >
+                <span className="text-sm font-medium">{item}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${item}`}
+                  onClick={() =>
+                    setItems((currentItems) =>
+                      currentItems.filter((_, itemIndex) => itemIndex !== index),
+                    )
+                  }
+                  className="rounded-md px-2 py-1 text-xs text-muted hover:bg-page hover:text-text"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 py-8 text-sm text-muted">
+            Nothing here yet. Add your first {itemName} above.
+          </p>
+        )}
+      </section>
+    );
+  }
 
   return (
     <main className="min-h-screen min-w-0 flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-10">
@@ -141,7 +417,9 @@ export function Board() {
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>
             <span aria-hidden="true">/</span>
-            <span className="text-text">My day</span>
+            <span className="text-text">
+              {page === "Dashboard" ? "My day" : "Tasks"}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted sm:inline">
@@ -160,10 +438,12 @@ export function Board() {
           <div>
             <p className="mb-2 text-sm font-medium text-accent">{todayLabel}</p>
             <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
-              Your day, in order.
+              {page === "Dashboard" ? "Your day, in order." : "All your tasks."}
             </h1>
             <p className="mt-2 text-sm text-muted sm:text-base">
-              A few things to move forward today.
+              {page === "Dashboard"
+                ? "A few things to move forward today."
+                : "Everything you're keeping track of, in one place."}
             </p>
           </div>
           <button
@@ -347,7 +627,10 @@ export function Board() {
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                           <span className="inline-flex items-center gap-1">
-                            <Clock3 aria-hidden="true" className="h-3.5 w-3.5" />
+                            <Clock3
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5"
+                            />
                             {task.time}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
@@ -370,9 +653,15 @@ export function Board() {
                 </ul>
               ) : (
                 <div className="px-5 py-12 text-center">
-                  <p className="text-sm font-medium">Nothing matches that.</p>
+                  <p className="text-sm font-medium">
+                    {tasks.length === 0
+                      ? "Your list is clear."
+                      : "Nothing matches that."}
+                  </p>
                   <p className="mt-1 text-sm text-muted">
-                    Try another search or filter.
+                    {tasks.length === 0
+                      ? "Add a task when something comes up."
+                      : "Try another search or filter."}
                   </p>
                 </div>
               )}
@@ -422,8 +711,7 @@ export function Board() {
 
             <section className="rounded-2xl border border-[#E8E3D8] bg-[#F0EDE5] p-5 sm:p-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#3D392F]">
-                <Check aria-hidden="true" className="h-4 w-4" />
-                A note to self
+                <Check aria-hidden="true" className="h-4 w-4" />A note to self
               </div>
               <p className="mt-4 font-serif text-lg leading-7 text-[#3D392F]">
                 “Done is better than keeping it in your head.”
