@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import {
   Activity,
   BarChart3,
@@ -15,6 +15,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { navigationPaths } from "../utils/navigation";
 
 type NavItem = {
   label: NavigationPage;
@@ -67,12 +68,15 @@ function SidebarItem({
   icon,
   active,
   onSelect,
-}: NavItem & { active: boolean; onSelect: () => void }) {
+}: NavItem & {
+  active: boolean;
+  onSelect: (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
   const Icon = icon;
 
   return (
-    <button
-      type="button"
+    <a
+      href={navigationPaths[label]}
       aria-current={active ? "page" : undefined}
       onClick={onSelect}
       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
@@ -83,7 +87,7 @@ function SidebarItem({
     >
       <Icon aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={1.7} />
       <span>{label}</span>
-    </button>
+    </a>
   );
 }
 
@@ -114,7 +118,19 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
     };
   }, [isOpen]);
 
-  const selectItem = (label: NavigationPage) => {
+  const selectItem = (label: NavigationPage) => (
+    event: MouseEvent<HTMLAnchorElement>,
+  ) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
     onNavigate(label);
     setIsOpen(false);
   };
@@ -226,7 +242,7 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
                     key={item.label}
                     {...item}
                     active={activeItem === item.label}
-                    onSelect={() => selectItem(item.label)}
+                    onSelect={selectItem(item.label)}
                   />
                 ))}
               </div>
@@ -239,13 +255,13 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
             label="Setting"
             icon={Settings}
             active={activeItem === "Setting"}
-            onSelect={() => selectItem("Setting")}
+            onSelect={selectItem("Setting")}
           />
           <SidebarItem
             label="Support"
             icon={CircleHelp}
             active={activeItem === "Support"}
-            onSelect={() => selectItem("Support")}
+            onSelect={selectItem("Support")}
           />
           <div className="mt-3 flex items-center gap-3 rounded-2xl bg-page p-2.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-accent">
