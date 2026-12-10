@@ -20,3 +20,5 @@ export type ActivityEntry = {
   message: string;
   time: string;
 };
+
+export type CollectionPage = "Products" | "Team" | "Clients";

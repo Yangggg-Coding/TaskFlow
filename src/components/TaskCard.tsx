@@ -1,0 +1,83 @@
+import { Clock3, Pencil, Trash2 } from "lucide-react";
+import { TASK_STATUSES, type BoardTask, type TaskStatus } from "../types/board";
+
+type TaskCardProps = {
+  task: BoardTask;
+  onEdit: () => void;
+  onDelete: () => void;
+  onStatusChange: (status: TaskStatus) => void;
+};
+
+export function TaskCard({
+  task,
+  onEdit,
+  onDelete,
+  onStatusChange,
+}: TaskCardProps) {
+  return (
+    <li
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.setData("text/plain", String(task.id));
+        event.dataTransfer.effectAllowed = "move";
+      }}
+      className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p
+          className={`text-sm font-medium leading-5 ${
+            task.status === "Done" ? "text-muted line-through" : "text-text"
+          }`}
+        >
+          {task.title}
+        </p>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            aria-label={`Edit ${task.title}`}
+            onClick={onEdit}
+            className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+          >
+            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Delete ${task.title}`}
+            onClick={onDelete}
+            className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+          >
+            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {task.detail && (
+        <p className="mt-2 text-xs leading-5 text-muted">{task.detail}</p>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <select
+          aria-label={`Status for ${task.title}`}
+          value={task.status}
+          onChange={(event) =>
+            onStatusChange(event.target.value as TaskStatus)
+          }
+          className="h-7 rounded-md border border-neutral-200 bg-white px-2 text-[11px] text-neutral-700 outline-none focus:border-black"
+        >
+          {TASK_STATUSES.map((status) => (
+            <option key={status}>{status}</option>
+          ))}
+        </select>
+        {task.time !== "Anytime" && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">
+            <Clock3 aria-hidden="true" className="h-3 w-3" />
+            {task.time}
+          </span>
+        )}
+        <span className="rounded-md border border-neutral-200 px-2 py-1 text-[11px] text-neutral-700">
+          {task.priority}
+        </span>
+      </div>
+    </li>
+  );
+}
