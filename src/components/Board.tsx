@@ -18,9 +18,15 @@ const NOTE_STORAGE_KEY = "taskflow.note";
 
 type BoardProps = {
   page: NavigationPage;
+  sidebarWidth: number;
+  onSidebarWidthChange: (width: number) => void;
 };
 
-export function Board({ page }: BoardProps) {
+export function Board({
+  page,
+  sidebarWidth,
+  onSidebarWidthChange,
+}: BoardProps) {
   const [tasks, setTasks] = useState<BoardTask[]>(
     () => getStorage<BoardTask[] | null>(TASKS_STORAGE_KEY, null) ?? [],
   );
@@ -107,6 +113,8 @@ export function Board({ page }: BoardProps) {
         activity={activity}
         note={note}
         onNoteChange={setNote}
+        sidebarWidth={sidebarWidth}
+        onSidebarWidthChange={onSidebarWidthChange}
       />
     );
   }

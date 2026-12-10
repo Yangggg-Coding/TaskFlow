@@ -1,10 +1,9 @@
 import {
   Activity,
-  FileText,
   LifeBuoy,
-  Settings,
 } from "lucide-react";
 import { CollectionSection } from "./CollectionSection";
+import { SettingsPanel } from "./SettingsPanel";
 import type {
   ActivityEntry,
   BoardTask,
@@ -19,6 +18,8 @@ type WorkspacePageProps = {
   activity: ActivityEntry[];
   note: string;
   onNoteChange: (note: string) => void;
+  sidebarWidth: number;
+  onSidebarWidthChange: (width: number) => void;
 };
 
 const descriptions: Record<WorkspacePageProps["page"], string> = {
@@ -28,7 +29,7 @@ const descriptions: Record<WorkspacePageProps["page"], string> = {
   Report: "A straightforward look at how your tasks are moving.",
   Team: "Keep the people you work with close at hand.",
   Clients: "A simple place to keep your client list.",
-  Setting: "A few details about how to use your workspace.",
+  Setting: "Personalize your workspace and resize the sidebar.",
   Support: "Quick answers to common TaskFlow questions.",
 };
 
@@ -38,6 +39,8 @@ export function WorkspacePage({
   activity,
   note,
   onNoteChange,
+  sidebarWidth,
+  onSidebarWidthChange,
 }: WorkspacePageProps) {
   const todayLabel = getTodayLabel();
   const doneCount = tasks.filter((task) => task.status === "Done").length;
@@ -155,33 +158,10 @@ export function WorkspacePage({
         {isCollectionPage(page) && <CollectionSection page={page} />}
 
         {page === "Setting" && (
-          <section className="max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
-            <div className="flex items-start gap-3 p-5">
-              <Settings
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 text-muted"
-              />
-              <div>
-                <h2 className="text-sm font-semibold">Resize the sidebar</h2>
-                <p className="mt-1 text-sm leading-6 text-muted">
-                  Drag its right edge on desktop, or focus the divider and use
-                  the left and right arrow keys.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-5">
-              <FileText
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 text-muted"
-              />
-              <div>
-                <h2 className="text-sm font-semibold">Your data</h2>
-                <p className="mt-1 text-sm leading-6 text-muted">
-                  Tasks and notes are stored in this browser on this device.
-                </p>
-              </div>
-            </div>
-          </section>
+          <SettingsPanel
+            sidebarWidth={sidebarWidth}
+            onSidebarWidthChange={onSidebarWidthChange}
+          />
         )}
 
         {page === "Support" && (

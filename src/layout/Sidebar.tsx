@@ -1,4 +1,10 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type MouseEvent,
+  type SetStateAction,
+} from "react";
 import {
   Activity,
   BarChart3,
@@ -16,7 +22,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { navigationPaths } from "../utils/navigation";
-import { getStorage, setStorage } from "../hooks/useLocalStroage";
+import {
+  clampSidebarWidth,
+  MAX_SIDEBAR_WIDTH,
+  MIN_SIDEBAR_WIDTH,
+} from "../utils/sidebarSettings";
 
 type NavItem = {
   label: NavigationPage;
@@ -60,10 +70,6 @@ const navigationGroups: { title?: string; items: NavItem[] }[] = [
   },
 ];
 
-const MIN_SIDEBAR_WIDTH = 200;
-const MAX_SIDEBAR_WIDTH = 480;
-const DEFAULT_SIDEBAR_WIDTH = 288;
-
 function SidebarItem({
   label,
   icon,
@@ -95,21 +101,18 @@ function SidebarItem({
 type SideBarProps = {
   activeItem: NavigationPage;
   onNavigate: (page: NavigationPage) => void;
+  sidebarWidth: number;
+  onSidebarWidthChange: Dispatch<SetStateAction<number>>;
 };
 
-export function SideBar({ activeItem, onNavigate }: SideBarProps) {
+export function SideBar({
+  activeItem,
+  onNavigate,
+  sidebarWidth,
+  onSidebarWidthChange,
+}: SideBarProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(() => {
-    const savedWidth = getStorage<number>("taskflow.sidebar-width", DEFAULT_SIDEBAR_WIDTH);
-    return Number.isFinite(savedWidth)
-      ? Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, savedWidth))
-      : DEFAULT_SIDEBAR_WIDTH;
-  });
   const [isResizing, setIsResizing] = useState(false);
-
-  useEffect(() => {
-    setStorage("taskflow.sidebar-width", sidebarWidth);
-  }, [sidebarWidth]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -189,12 +192,7 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
           }}
           onPointerMove={(event) => {
             if (!isResizing) return;
-            setSidebarWidth(
-              Math.max(
-                MIN_SIDEBAR_WIDTH,
-                Math.min(MAX_SIDEBAR_WIDTH, event.clientX),
-              ),
-            );
+            onSidebarWidthChange(clampSidebarWidth(event.clientX));
           }}
           onPointerUp={() => setIsResizing(false)}
           onPointerCancel={() => setIsResizing(false)}
@@ -202,11 +200,8 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
             event.preventDefault();
             const change = event.key === "ArrowLeft" ? -16 : 16;
-            setSidebarWidth((width) =>
-              Math.max(
-                MIN_SIDEBAR_WIDTH,
-                Math.min(MAX_SIDEBAR_WIDTH, width + change),
-              ),
+            onSidebarWidthChange((width) =>
+              clampSidebarWidth(width + change),
             );
           }}
           className={`absolute right-0 top-0 z-10 hidden h-full w-1.5 translate-x-1/2 cursor-col-resize touch-none sm:block ${
