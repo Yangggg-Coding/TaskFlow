@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { navigationPaths } from "../utils/navigation";
+import { getStorage, setStorage } from "../hooks/useLocalStroage";
 
 type NavItem = {
   label: NavigationPage;
@@ -98,8 +99,17 @@ type SideBarProps = {
 
 export function SideBar({ activeItem, onNavigate }: SideBarProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    const savedWidth = getStorage<number>("taskflow.sidebar-width", DEFAULT_SIDEBAR_WIDTH);
+    return Number.isFinite(savedWidth)
+      ? Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, savedWidth))
+      : DEFAULT_SIDEBAR_WIDTH;
+  });
   const [isResizing, setIsResizing] = useState(false);
+
+  useEffect(() => {
+    setStorage("taskflow.sidebar-width", sidebarWidth);
+  }, [sidebarWidth]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -265,11 +275,11 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
           />
           <div className="mt-3 flex items-center gap-3 rounded-2xl bg-page p-2.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold text-black">
-              N
+              Y
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">Name</p>
-              <p className="truncate text-xs text-muted">Email</p>
+              <p className="truncate text-sm font-semibold">You</p>
+              <p className="truncate text-xs text-muted">Personal workspace</p>
             </div>
             <span aria-hidden="true" className="ml-auto text-muted">
               ···

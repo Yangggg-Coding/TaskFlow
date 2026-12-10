@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
-  Check,
   Clock3,
   FileText,
   LifeBuoy,
+  Pencil,
   Plus,
   Search,
   Settings,
+  Trash2,
+  X,
 } from "lucide-react";
 import { getStorage, setStorage } from "../hooks/useLocalStroage";
 import type { NavigationPage } from "../layout/Sidebar";
@@ -70,8 +72,12 @@ export function Board({ page }: { page: NavigationPage }) {
   );
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [search, setSearch] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
-  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [isTaskFormOpen, setIsTaskFormOpen] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+  const [formTitle, setFormTitle] = useState("");
+  const [formDetail, setFormDetail] = useState("");
+  const [formTime, setFormTime] = useState("");
+  const [formPriority, setFormPriority] = useState<TaskPriority>("Medium");
 
   useEffect(() => {
     setStorage(STORAGE_KEY, tasks);
@@ -108,64 +114,94 @@ export function Board({ page }: { page: NavigationPage }) {
   const remainingCount = tasks.length - doneCount;
   const progress =
     tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
-  const nextTask = tasks.find((task) => task.status !== "Done");
 
-  const toggleTask = (id: number) => {
-    const task = tasks.find((item) => item.id === id);
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id
-          ? { ...task, status: task.status === "Done" ? "To do" : "Done" }
-          : task,
-      ),
-    );
-    if (task) {
-      setActivity((currentActivity) => [
-        {
-          id: Date.now(),
-          message:
-            task.status === "Done"
-              ? `Reopened "${task.title}"`
-              : `Completed "${task.title}"`,
-          time: new Date().toLocaleTimeString([], {
-            hour: "numeric",
-            minute: "2-digit",
-          }),
-        },
-        ...currentActivity,
-      ]);
-    }
-  };
-
-  const addTask = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const title = newTaskTitle.trim();
-    if (!title) return;
-
-    setTasks((currentTasks) => [
-      ...currentTasks,
-      {
-        id: Date.now(),
-        title,
-        detail: "Added to today's list.",
-        time: "Anytime",
-        status: "To do",
-        priority: "Medium",
-      },
-    ]);
+  const recordActivity = (message: string) => {
     setActivity((currentActivity) => [
       {
         id: Date.now(),
-        message: `Added "${title}"`,
+        message,
         time: new Date().toLocaleTimeString([], {
           hour: "numeric",
           minute: "2-digit",
         }),
       },
       ...currentActivity,
-    ]);
-    setNewTaskTitle("");
-    setIsAdding(false);
+    ].slice(0, 50));
+  };
+
+  const changeTaskStatus = (id: number, status: TaskStatus) => {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.status === status) return;
+
+    setTasks((currentTasks) =>
+      currentTasks.map((item) => (item.id === id ? { ...item, status } : item)),
+    );
+    recordActivity(`Moved "${task.title}" to ${status}`);
+  };
+
+  const openNewTaskForm = () => {
+    setFilter("All");
+    setSearch("");
+    setEditingTaskId(null);
+    setFormTitle("");
+    setFormDetail("");
+    setFormTime("");
+    setFormPriority("Medium");
+    setIsTaskFormOpen(true);
+  };
+
+  const openEditTaskForm = (task: BoardTask) => {
+    setEditingTaskId(task.id);
+    setFormTitle(task.title);
+    setFormDetail(task.detail);
+    setFormTime(task.time === "Anytime" ? "" : task.time);
+    setFormPriority(task.priority);
+    setIsTaskFormOpen(true);
+  };
+
+  const saveTask = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const title = formTitle.trim();
+    if (!title) return;
+
+    if (editingTaskId !== null) {
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === editingTaskId
+            ? {
+                ...task,
+                title,
+                detail: formDetail.trim(),
+                time: formTime.trim() || "Anytime",
+                priority: formPriority,
+              }
+            : task,
+        ),
+      );
+      recordActivity(`Updated "${title}"`);
+    } else {
+      setTasks((currentTasks) => [
+        ...currentTasks,
+        {
+          id: Date.now(),
+          title,
+          detail: formDetail.trim(),
+          time: formTime.trim() || "Anytime",
+          status: "To do",
+          priority: formPriority,
+        },
+      ]);
+      recordActivity(`Added "${title}"`);
+    }
+
+    setIsTaskFormOpen(false);
+  };
+
+  const deleteTask = (id: number) => {
+    const task = tasks.find((item) => item.id === id);
+    if (!task) return;
+    setTasks((currentTasks) => currentTasks.filter((item) => item.id !== id));
+    recordActivity(`Deleted "${task.title}"`);
   };
 
   if (page !== "Dashboard" && page !== "Tasks") {
@@ -331,83 +367,6 @@ export function Board({ page }: { page: NavigationPage }) {
     );
   }
 
-  function CollectionSection({ page }: { page: CollectionPage }) {
-    const storageKey = `taskflow.${page.toLowerCase()}`;
-    const [items, setItems] = useState<string[]>(() =>
-      getStorage<string[]>(storageKey, []),
-    );
-    const [newItem, setNewItem] = useState("");
-
-    useEffect(() => {
-      setStorage(storageKey, items);
-    }, [items, storageKey]);
-
-    const addItem = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      const name = newItem.trim();
-      if (!name) return;
-      setItems((currentItems) => [...currentItems, name]);
-      setNewItem("");
-    };
-
-    const itemName = page === "Team" ? "person" : page.slice(0, -1).toLowerCase();
-
-    return (
-      <section className="max-w-3xl overflow-hidden rounded-2xl border border-border bg-card">
-        <form
-          onSubmit={addItem}
-          className="flex gap-2 border-b border-border p-4 sm:p-5"
-        >
-          <label className="sr-only" htmlFor={`new-${page.toLowerCase()}`}>
-            {itemName} name
-          </label>
-          <input
-            id={`new-${page.toLowerCase()}`}
-            value={newItem}
-            onChange={(event) => setNewItem(event.target.value)}
-            placeholder={`Add a ${itemName}`}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
-          />
-          <button
-            type="submit"
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-text px-3 text-sm font-medium text-white hover:bg-slate-700"
-          >
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            Add
-          </button>
-        </form>
-        {items.length > 0 ? (
-          <ul className="divide-y divide-border">
-            {items.map((item, index) => (
-              <li
-                key={`${item}-${index}`}
-                className="flex items-center justify-between gap-3 px-5 py-3.5"
-              >
-                <span className="text-sm font-medium">{item}</span>
-                <button
-                  type="button"
-                  aria-label={`Remove ${item}`}
-                  onClick={() =>
-                    setItems((currentItems) =>
-                      currentItems.filter((_, itemIndex) => itemIndex !== index),
-                    )
-                  }
-                  className="rounded-md px-2 py-1 text-xs text-muted hover:bg-page hover:text-text"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="px-5 py-8 text-sm text-muted">
-            Nothing here yet. Add your first {itemName} above.
-          </p>
-        )}
-      </section>
-    );
-  }
-
   return (
     <main className="min-h-screen min-w-0 flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
@@ -422,10 +381,10 @@ export function Board({ page }: { page: NavigationPage }) {
               {todayLabel}
             </span>
             <div
-              aria-label="Alex Morgan"
+              aria-label="Your profile"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-black"
             >
-              AM
+              Y
             </div>
           </div>
         </header>
@@ -444,7 +403,7 @@ export function Board({ page }: { page: NavigationPage }) {
           </div>
           <button
             type="button"
-            onClick={() => setIsAdding((current) => !current)}
+            onClick={openNewTaskForm}
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-text px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
@@ -507,7 +466,7 @@ export function Board({ page }: { page: NavigationPage }) {
                 Board
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Move through the work one card at a time.
+                Drag a card to move it, or change its status below.
               </p>
             </div>
             <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -548,28 +507,90 @@ export function Board({ page }: { page: NavigationPage }) {
             </div>
           </div>
 
-          {isAdding && (
+          {isTaskFormOpen && (
             <form
-              onSubmit={addTask}
-              className="mt-4 flex gap-2 rounded-lg border border-border bg-white p-3 shadow-sm focus-within:border-black"
+              onSubmit={saveTask}
+              className="mt-4 max-w-3xl rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5"
             >
-              <label className="sr-only" htmlFor="new-task">
-                Task name
-              </label>
-              <input
-                id="new-task"
-                autoFocus
-                value={newTaskTitle}
-                onChange={(event) => setNewTaskTitle(event.target.value)}
-                placeholder="What needs doing?"
-                className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-md bg-black px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800"
-              >
-                Save card
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-semibold">
+                  {editingTaskId === null ? "Add a card" : "Edit card"}
+                </h3>
+                <button
+                  type="button"
+                  aria-label="Close task form"
+                  onClick={() => setIsTaskFormOpen(false)}
+                  className="rounded-md p-1.5 text-muted hover:bg-neutral-100 hover:text-black"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-4 grid gap-4">
+                <label className="grid gap-1.5 text-sm font-medium">
+                  Title
+                  <input
+                    autoFocus
+                    required
+                    maxLength={120}
+                    value={formTitle}
+                    onChange={(event) => setFormTitle(event.target.value)}
+                    placeholder="What needs doing?"
+                    className="h-10 rounded-lg border border-border px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                  />
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium">
+                  Description <span className="font-normal text-muted">optional</span>
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={formDetail}
+                    onChange={(event) => setFormDetail(event.target.value)}
+                    placeholder="Add a little context"
+                    className="resize-y rounded-lg border border-border px-3 py-2 font-normal leading-5 outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                  />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    Due time <span className="font-normal text-muted">optional</span>
+                    <input
+                      value={formTime}
+                      onChange={(event) => setFormTime(event.target.value)}
+                      placeholder="e.g. 2:30 PM"
+                      maxLength={40}
+                      className="h-10 rounded-lg border border-border px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    Priority
+                    <select
+                      value={formPriority}
+                      onChange={(event) =>
+                        setFormPriority(event.target.value as TaskPriority)
+                      }
+                      className="h-10 rounded-lg border border-border bg-white px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                    >
+                      <option>Low</option>
+                      <option>Medium</option>
+                      <option>High</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsTaskFormOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-neutral-100 hover:text-black"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+                >
+                  {editingTaskId === null ? "Add card" : "Save changes"}
+                </button>
+              </div>
             </form>
           )}
 
@@ -578,16 +599,26 @@ export function Board({ page }: { page: NavigationPage }) {
               const columnTasks = visibleTasks.filter(
                 (task) => task.status === status,
               );
+              const columnId = `column-${status.toLowerCase().replace(/\s+/g, "-")}`;
 
               return (
                 <section
                   key={status}
-                  aria-labelledby={`column-${status}`}
+                  aria-labelledby={columnId}
+                  aria-label={`${status} column`}
                   className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-100 p-3"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const taskId = Number(event.dataTransfer.getData("text/plain"));
+                    if (Number.isInteger(taskId)) {
+                      changeTaskStatus(taskId, status);
+                    }
+                  }}
                 >
                   <header className="flex items-center justify-between px-1 pb-3">
                     <h3
-                      id={`column-${status}`}
+                      id={columnId}
                       className="text-sm font-semibold"
                     >
                       {status}
@@ -601,7 +632,15 @@ export function Board({ page }: { page: NavigationPage }) {
                     {columnTasks.map((task) => (
                       <li
                         key={task.id}
-                        className="rounded-lg border border-neutral-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md"
+                        draggable
+                        onDragStart={(event) => {
+                          event.dataTransfer.setData(
+                            "text/plain",
+                            String(task.id),
+                          );
+                          event.dataTransfer.effectAllowed = "move";
+                        }}
+                        className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <p
@@ -613,24 +652,24 @@ export function Board({ page }: { page: NavigationPage }) {
                           >
                             {task.title}
                           </p>
-                          <button
-                            type="button"
-                            aria-label={
-                              task.status === "Done"
-                                ? `Mark ${task.title} as not done`
-                                : `Mark ${task.title} as done`
-                            }
-                            onClick={() => toggleTask(task.id)}
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
-                              task.status === "Done"
-                                ? "border-black bg-black text-white"
-                                : "border-neutral-300 text-transparent hover:border-black"
-                            }`}
-                          >
-                            {task.status === "Done" && (
-                              <Check aria-hidden="true" className="h-3 w-3" />
-                            )}
-                          </button>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label={`Edit ${task.title}`}
+                              onClick={() => openEditTaskForm(task)}
+                              className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+                            >
+                              <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${task.title}`}
+                              onClick={() => deleteTask(task.id)}
+                              className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+                            >
+                              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                         {task.detail && (
                           <p className="mt-2 text-xs leading-5 text-muted">
@@ -638,10 +677,27 @@ export function Board({ page }: { page: NavigationPage }) {
                           </p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">
-                            <Clock3 aria-hidden="true" className="h-3 w-3" />
-                            {task.time}
-                          </span>
+                          <select
+                            aria-label={`Status for ${task.title}`}
+                            value={task.status}
+                            onChange={(event) =>
+                              changeTaskStatus(
+                                task.id,
+                                event.target.value as TaskStatus,
+                              )
+                            }
+                            className="h-7 rounded-md border border-neutral-200 bg-white px-2 text-[11px] text-neutral-700 outline-none focus:border-black"
+                          >
+                            {boardStatuses.map((statusOption) => (
+                              <option key={statusOption}>{statusOption}</option>
+                            ))}
+                          </select>
+                          {task.time !== "Anytime" && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">
+                              <Clock3 aria-hidden="true" className="h-3 w-3" />
+                              {task.time}
+                            </span>
+                          )}
                           <span className="rounded-md border border-neutral-200 px-2 py-1 text-[11px] text-neutral-700">
                             {task.priority}
                           </span>
@@ -656,10 +712,10 @@ export function Board({ page }: { page: NavigationPage }) {
                     </p>
                   )}
 
-                  {status === "To do" && !isAdding && (
+                  {status === "To do" && !isTaskFormOpen && (
                     <button
                       type="button"
-                      onClick={() => setIsAdding(true)}
+                      onClick={openNewTaskForm}
                       className="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-white hover:text-black"
                     >
                       <Plus aria-hidden="true" className="h-4 w-4" />
@@ -673,5 +729,83 @@ export function Board({ page }: { page: NavigationPage }) {
         </section>
       </div>
     </main>
+  );
+}
+
+function CollectionSection({ page }: { page: CollectionPage }) {
+  const storageKey = `taskflow.${page.toLowerCase()}`;
+  const [items, setItems] = useState<string[]>(() =>
+    getStorage<string[]>(storageKey, []),
+  );
+  const [newItem, setNewItem] = useState("");
+
+  useEffect(() => {
+    setStorage(storageKey, items);
+  }, [items, storageKey]);
+
+  const addItem = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newItem.trim();
+    if (!name) return;
+    setItems((currentItems) => [...currentItems, name]);
+    setNewItem("");
+  };
+
+  const itemName =
+    page === "Team" ? "person" : page.slice(0, -1).toLowerCase();
+
+  return (
+    <section className="max-w-3xl overflow-hidden rounded-2xl border border-border bg-card">
+      <form
+        onSubmit={addItem}
+        className="flex gap-2 border-b border-border p-4 sm:p-5"
+      >
+        <label className="sr-only" htmlFor={`new-${page.toLowerCase()}`}>
+          {itemName} name
+        </label>
+        <input
+          id={`new-${page.toLowerCase()}`}
+          value={newItem}
+          onChange={(event) => setNewItem(event.target.value)}
+          placeholder={`Add a ${itemName}`}
+          className="h-10 min-w-0 flex-1 rounded-lg border border-border px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
+        />
+        <button
+          type="submit"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-text px-3 text-sm font-medium text-white hover:bg-slate-700"
+        >
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          Add
+        </button>
+      </form>
+      {items.length > 0 ? (
+        <ul className="divide-y divide-border">
+          {items.map((item, index) => (
+            <li
+              key={`${item}-${index}`}
+              className="flex items-center justify-between gap-3 px-5 py-3.5"
+            >
+              <span className="text-sm font-medium">{item}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${item}`}
+                onClick={() =>
+                  setItems((currentItems) =>
+                    currentItems.filter((_, itemIndex) => itemIndex !== index),
+                  )
+                }
+                className="rounded-md px-2 py-1 text-xs text-muted hover:bg-page hover:text-text"
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="px-5 py-8 text-sm text-muted">
+          Nothing here yet. Add your first {itemName} above.
+        </p>
+      )}
+    </section>
   );
 }
