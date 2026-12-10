@@ -79,10 +79,10 @@ function SidebarItem({
       href={navigationPaths[label]}
       aria-current={active ? "page" : undefined}
       onClick={onSelect}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
         active
-          ? "bg-accent text-white shadow-sm shadow-indigo-200"
-          : "text-muted hover:bg-page hover:text-text"
+          ? "bg-black text-white"
+          : "text-muted hover:bg-neutral-100 hover:text-black"
       }`}
     >
       <Icon aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={1.7} />
@@ -142,7 +142,7 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
         aria-label="Open navigation"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
-        className="fixed left-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-text shadow-md sm:hidden"
+        className="fixed left-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-white text-black shadow-sm sm:hidden"
       >
         <Menu aria-hidden="true" className="h-5 w-5" />
       </button>
@@ -152,7 +152,7 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
           type="button"
           aria-label="Close navigation"
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-[2px] sm:hidden"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] sm:hidden"
         />
       )}
 
@@ -200,11 +200,11 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
             );
           }}
           className={`absolute right-0 top-0 z-10 hidden h-full w-1.5 translate-x-1/2 cursor-col-resize touch-none sm:block ${
-            isResizing ? "bg-accent/30" : "hover:bg-accent/20"
-          } focus-visible:outline-2 focus-visible:outline-accent`}
+            isResizing ? "bg-black/20" : "hover:bg-black/10"
+          } focus-visible:outline-2 focus-visible:outline-black`}
         />
         <div className="mb-8 flex items-center gap-3 px-1">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-indigo-200">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-black text-white">
             <LayoutGrid
               aria-hidden="true"
               className="h-6 w-6"
@@ -264,7 +264,7 @@ export function SideBar({ activeItem, onNavigate }: SideBarProps) {
             onSelect={selectItem("Support")}
           />
           <div className="mt-3 flex items-center gap-3 rounded-2xl bg-page p-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-accent">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold text-black">
               N
             </div>
             <div className="min-w-0">

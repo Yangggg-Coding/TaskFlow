@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #F6F7FB;
+  --color-page: #F4F4F5;
   --color-card: #FFFFFF;
-  --color-text: #0F1115;
-  --color-muted: #6B7280;
-  --color-border: #E8EAEE;
-  --color-accent: #4F46E5;
-  --color-high: #DC2626;
-  --color-medium: #D97706;
-  --color-low: #16A34A;
-  --color-overdue-bg: #FEF2F2;
+  --color-text: #18181B;
+  --color-muted: #71717A;
+  --color-border: #E4E4E7;
+  --color-accent: #18181B;
+  --color-high: #18181B;
+  --color-medium: #52525B;
+  --color-low: #A1A1AA;
+  --color-overdue-bg: #F4F4F5;
 }
 
 :root {
@@ -27,4 +27,9 @@ body {
   min-height: 100vh;
   background: var(--color-page);
   color: var(--color-text);
+}
+
+::selection {
+  color: #FFFFFF;
+  background: #18181B;
 }

@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
-  ArrowUpRight,
-  CalendarDays,
   Check,
-  Circle,
   Clock3,
   FileText,
   LifeBuoy,
@@ -39,6 +36,7 @@ const filters: Array<"All" | TaskStatus> = [
   "In progress",
   "Done",
 ];
+const boardStatuses: TaskStatus[] = ["To do", "In progress", "Done"];
 
 const todayLabel = new Intl.DateTimeFormat("en", {
   weekday: "long",
@@ -417,9 +415,7 @@ export function Board({ page }: { page: NavigationPage }) {
           <div className="flex items-center gap-2 text-sm text-muted">
             <span>Personal workspace</span>
             <span aria-hidden="true">/</span>
-            <span className="text-text">
-              {page === "Dashboard" ? "My day" : "Tasks"}
-            </span>
+            <span className="text-text">{page === "Dashboard" ? "Board" : "Tasks"}</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted sm:inline">
@@ -427,7 +423,7 @@ export function Board({ page }: { page: NavigationPage }) {
             </span>
             <div
               aria-label="Alex Morgan"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E8E4DA] text-xs font-semibold text-[#4C463B]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-black"
             >
               AM
             </div>
@@ -436,13 +432,13 @@ export function Board({ page }: { page: NavigationPage }) {
 
         <section className="flex flex-wrap items-end justify-between gap-5 py-8">
           <div>
-            <p className="mb-2 text-sm font-medium text-accent">{todayLabel}</p>
+            <p className="mb-2 text-sm font-medium text-muted">{todayLabel}</p>
             <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
-              {page === "Dashboard" ? "Your day, in order." : "All your tasks."}
+              {page === "Dashboard" ? "My board" : "Tasks"}
             </h1>
             <p className="mt-2 text-sm text-muted sm:text-base">
               {page === "Dashboard"
-                ? "A few things to move forward today."
+                ? "A clear view of what needs doing."
                 : "Everything you're keeping track of, in one place."}
             </p>
           </div>
@@ -501,21 +497,21 @@ export function Board({ page }: { page: NavigationPage }) {
           </div>
         </section>
 
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.8fr)]">
-          <section aria-labelledby="task-list-title">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2
-                  id="task-list-title"
-                  className="text-lg font-semibold tracking-tight"
-                >
-                  Today's list
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Keep the next step small and clear.
-                </p>
-              </div>
-              <label className="relative block w-full sm:w-56">
+        <section className="mt-8" aria-labelledby="task-board-title">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2
+                id="task-board-title"
+                className="text-lg font-semibold tracking-tight"
+              >
+                Board
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Move through the work one card at a time.
+              </p>
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+              <label className="relative min-w-50 flex-1 sm:w-56 sm:flex-none">
                 <span className="sr-only">Search tasks</span>
                 <Search
                   aria-hidden="true"
@@ -525,90 +521,91 @@ export function Board({ page }: { page: NavigationPage }) {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Find a task"
-                  className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/10"
+                  placeholder="Search cards"
+                  className="h-10 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </label>
-            </div>
-
-            <div
-              aria-label="Filter tasks"
-              className="mt-5 flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1"
-            >
-              {filters.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={filter === item}
-                  onClick={() => setFilter(item)}
-                  className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-                    filter === item
-                      ? "bg-page text-text"
-                      : "text-muted hover:text-text"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            {isAdding && (
-              <form
-                onSubmit={addTask}
-                className="mt-3 flex gap-2 rounded-2xl border border-accent/30 bg-card p-3 focus-within:ring-2 focus-within:ring-accent/10"
+              <div
+                aria-label="Filter tasks"
+                className="flex gap-1 rounded-lg border border-border bg-white p-1"
               >
-                <label className="sr-only" htmlFor="new-task">
-                  Task name
-                </label>
-                <input
-                  id="new-task"
-                  autoFocus
-                  value={newTaskTitle}
-                  onChange={(event) => setNewTaskTitle(event.target.value)}
-                  placeholder="What needs doing?"
-                  className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none"
-                />
-                <button
-                  type="submit"
-                  className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                >
-                  Save
-                </button>
-              </form>
-            )}
+                {filters.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={filter === item}
+                    onClick={() => setFilter(item)}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      filter === item
+                        ? "bg-black text-white"
+                        : "text-muted hover:bg-neutral-100 hover:text-black"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-            <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card">
-              {visibleTasks.length > 0 ? (
-                <ul className="divide-y divide-border">
-                  {visibleTasks.map((task) => (
-                    <li
-                      key={task.id}
-                      className="flex items-start gap-3 px-4 py-4 sm:gap-4 sm:px-5"
+          {isAdding && (
+            <form
+              onSubmit={addTask}
+              className="mt-4 flex gap-2 rounded-lg border border-border bg-white p-3 shadow-sm focus-within:border-black"
+            >
+              <label className="sr-only" htmlFor="new-task">
+                Task name
+              </label>
+              <input
+                id="new-task"
+                autoFocus
+                value={newTaskTitle}
+                onChange={(event) => setNewTaskTitle(event.target.value)}
+                placeholder="What needs doing?"
+                className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-md bg-black px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+              >
+                Save card
+              </button>
+            </form>
+          )}
+
+          <div className="mt-5 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(filter === "All" ? boardStatuses : [filter]).map((status) => {
+              const columnTasks = visibleTasks.filter(
+                (task) => task.status === status,
+              );
+
+              return (
+                <section
+                  key={status}
+                  aria-labelledby={`column-${status}`}
+                  className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-100 p-3"
+                >
+                  <header className="flex items-center justify-between px-1 pb-3">
+                    <h3
+                      id={`column-${status}`}
+                      className="text-sm font-semibold"
                     >
-                      <button
-                        type="button"
-                        aria-label={
-                          task.status === "Done"
-                            ? `Mark ${task.title} as not done`
-                            : `Mark ${task.title} as done`
-                        }
-                        onClick={() => toggleTask(task.id)}
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                          task.status === "Done"
-                            ? "border-accent bg-accent text-white"
-                            : "border-slate-300 text-transparent hover:border-accent"
-                        }`}
+                      {status}
+                    </h3>
+                    <span className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-muted">
+                      {columnTasks.length}
+                    </span>
+                  </header>
+
+                  <ul className="space-y-2.5">
+                    {columnTasks.map((task) => (
+                      <li
+                        key={task.id}
+                        className="rounded-lg border border-neutral-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md"
                       >
-                        {task.status === "Done" ? (
-                          <Check aria-hidden="true" className="h-3 w-3" />
-                        ) : (
-                          <Circle aria-hidden="true" className="h-2 w-2" />
-                        )}
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <div className="flex items-start justify-between gap-3">
                           <p
-                            className={`text-sm font-medium ${
+                            className={`text-sm font-medium leading-5 ${
                               task.status === "Done"
                                 ? "text-muted line-through"
                                 : "text-text"
@@ -616,112 +613,64 @@ export function Board({ page }: { page: NavigationPage }) {
                           >
                             {task.title}
                           </p>
-                          {task.status === "In progress" && (
-                            <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
-                              In progress
-                            </span>
-                          )}
+                          <button
+                            type="button"
+                            aria-label={
+                              task.status === "Done"
+                                ? `Mark ${task.title} as not done`
+                                : `Mark ${task.title} as done`
+                            }
+                            onClick={() => toggleTask(task.id)}
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+                              task.status === "Done"
+                                ? "border-black bg-black text-white"
+                                : "border-neutral-300 text-transparent hover:border-black"
+                            }`}
+                          >
+                            {task.status === "Done" && (
+                              <Check aria-hidden="true" className="h-3 w-3" />
+                            )}
+                          </button>
                         </div>
-                        <p className="mt-1 text-xs leading-5 text-muted">
-                          {task.detail}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock3
-                              aria-hidden="true"
-                              className="h-3.5 w-3.5"
-                            />
+                        {task.detail && (
+                          <p className="mt-2 text-xs leading-5 text-muted">
+                            {task.detail}
+                          </p>
+                        )}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">
+                            <Clock3 aria-hidden="true" className="h-3 w-3" />
                             {task.time}
                           </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                task.priority === "High"
-                                  ? "bg-red-500"
-                                  : task.priority === "Medium"
-                                    ? "bg-amber-500"
-                                    : "bg-emerald-500"
-                              }`}
-                            />
-                            {task.priority} priority
+                          <span className="rounded-md border border-neutral-200 px-2 py-1 text-[11px] text-neutral-700">
+                            {task.priority}
                           </span>
                         </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-5 py-12 text-center">
-                  <p className="text-sm font-medium">
-                    {tasks.length === 0
-                      ? "Your list is clear."
-                      : "Nothing matches that."}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">
-                    {tasks.length === 0
-                      ? "Add a task when something comes up."
-                      : "Try another search or filter."}
-                  </p>
-                </div>
-              )}
-            </div>
-          </section>
+                      </li>
+                    ))}
+                  </ul>
 
-          <aside className="space-y-5">
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <CalendarDays
-                  aria-hidden="true"
-                  className="h-4 w-4 text-muted"
-                />
-                A little perspective
-              </div>
-              <p className="mt-5 text-3xl font-semibold tracking-tight">
-                {progress}%
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                of today's list is finished.
-              </p>
-              <div className="mt-5 border-t border-border pt-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                  Next up
-                </p>
-                {nextTask ? (
-                  <div className="mt-2 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{nextTask.title}</p>
-                      <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted">
-                        <Clock3 aria-hidden="true" className="h-3.5 w-3.5" />
-                        {nextTask.time}
-                      </p>
-                    </div>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 shrink-0 text-muted"
-                    />
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm text-muted">
-                    You're all caught up.
-                  </p>
-                )}
-              </div>
-            </section>
+                  {columnTasks.length === 0 && (
+                    <p className="rounded-lg border border-dashed border-neutral-300 bg-white/70 px-3 py-5 text-center text-xs text-muted">
+                      No cards here yet
+                    </p>
+                  )}
 
-            <section className="rounded-2xl border border-[#E8E3D8] bg-[#F0EDE5] p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#3D392F]">
-                <Check aria-hidden="true" className="h-4 w-4" />A note to self
-              </div>
-              <p className="mt-4 font-serif text-lg leading-7 text-[#3D392F]">
-                “Done is better than keeping it in your head.”
-              </p>
-              <p className="mt-3 text-xs text-[#706A5E]">
-                A small reminder for a busy day.
-              </p>
-            </section>
-          </aside>
-        </div>
+                  {status === "To do" && !isAdding && (
+                    <button
+                      type="button"
+                      onClick={() => setIsAdding(true)}
+                      className="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-white hover:text-black"
+                    >
+                      <Plus aria-hidden="true" className="h-4 w-4" />
+                      Add a card
+                    </button>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </main>
   );
