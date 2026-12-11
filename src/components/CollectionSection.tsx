@@ -3,10 +3,13 @@ import { Plus } from "lucide-react";
 import { getStorage, setStorage } from "../hooks/useLocalStroage";
 import type { CollectionPage } from "../types/board";
 
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
 export function CollectionSection({ page }: { page: CollectionPage }) {
   const storageKey = `taskflow.${page.toLowerCase()}`;
   const [items, setItems] = useState<string[]>(() =>
-    getStorage<string[]>(storageKey, []),
+    getStorage<string[]>(storageKey, [], isStringArray),
   );
   const [newItem, setNewItem] = useState("");
 

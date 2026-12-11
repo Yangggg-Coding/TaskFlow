@@ -1,5 +1,9 @@
-import { Clock3, Pencil, Trash2 } from "lucide-react";
+import { CalendarDays, Pencil, Trash2 } from "lucide-react";
 import { TASK_STATUSES, type BoardTask, type TaskStatus } from "../types/board";
+import {
+  getDueDateLabel,
+  getDueDateStatus,
+} from "../utils/dates";
 
 type TaskCardProps = {
   task: BoardTask;
@@ -14,6 +18,8 @@ export function TaskCard({
   onDelete,
   onStatusChange,
 }: TaskCardProps) {
+  const dueDateStatus = getDueDateStatus(task.dueDate, task.status);
+
   return (
     <li
       draggable
@@ -68,11 +74,20 @@ export function TaskCard({
             <option key={status}>{status}</option>
           ))}
         </select>
-        {task.time !== "Anytime" && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">
-            <Clock3 aria-hidden="true" className="h-3 w-3" />
-            {task.time}
-          </span>
+        {task.dueDate && (
+          <time
+            dateTime={task.dueDate}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] ${
+              dueDateStatus === "overdue"
+                ? "bg-red-100 text-red-800"
+                : dueDateStatus === "upcoming"
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-neutral-100 text-neutral-700"
+            }`}
+          >
+            <CalendarDays aria-hidden="true" className="h-3 w-3" />
+            {getDueDateLabel(task.dueDate)}
+          </time>
         )}
         <span className="rounded-md border border-neutral-200 px-2 py-1 text-[11px] text-neutral-700">
           {task.priority}

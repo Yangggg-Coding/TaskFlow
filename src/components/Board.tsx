@@ -10,11 +10,68 @@ import type {
   TaskStatus,
 } from "../types/board";
 import type { NavigationPage } from "../layout/Sidebar";
-import { getTodayLabel } from "../utils/dates";
+import {
+  getDueDateCounts,
+  getTodayLabel,
+  isISODate,
+} from "../utils/dates";
 
 const TASKS_STORAGE_KEY = "taskflow.tasks";
 const ACTIVITY_STORAGE_KEY = "taskflow.activity";
 const NOTE_STORAGE_KEY = "taskflow.note";
+
+type LegacyBoardTask = Omit<BoardTask, "dueDate"> & { time: string };
+type StoredBoardTask = BoardTask | LegacyBoardTask;
+
+const isTaskStatus = (value: unknown): value is BoardTask["status"] =>
+  value === "To do" || value === "In progress" || value === "Done";
+
+const isTaskPriority = (value: unknown): value is BoardTask["priority"] =>
+  value === "Low" || value === "Medium" || value === "High";
+
+const isStoredTask = (value: unknown): value is StoredBoardTask => {
+  if (typeof value !== "object" || value === null) return false;
+  const task = value as Record<string, unknown>;
+
+  return (
+    typeof task.id === "number" &&
+    Number.isFinite(task.id) &&
+    typeof task.title === "string" &&
+    typeof task.detail === "string" &&
+    isTaskStatus(task.status) &&
+    isTaskPriority(task.priority) &&
+    ("dueDate" in task
+      ? typeof task.dueDate === "string" && isISODate(task.dueDate, true)
+      : typeof task.time === "string")
+  );
+};
+
+const isStoredTaskList = (value: unknown): value is StoredBoardTask[] =>
+  Array.isArray(value) && value.every(isStoredTask);
+
+const migrateTask = (task: StoredBoardTask): BoardTask => {
+  if ("dueDate" in task) return task;
+  const { time: _legacyTime, ...legacyTask } = task;
+  return { ...legacyTask, dueDate: "" };
+};
+
+const isActivityEntry = (value: unknown): value is ActivityEntry => {
+  if (typeof value !== "object" || value === null) return false;
+  const entry = value as Record<string, unknown>;
+
+  return (
+    typeof entry.id === "number" &&
+    Number.isFinite(entry.id) &&
+    typeof entry.message === "string" &&
+    typeof entry.time === "string"
+  );
+};
+
+const isActivityList = (value: unknown): value is ActivityEntry[] =>
+  Array.isArray(value) && value.every(isActivityEntry);
+
+const isString = (value: unknown): value is string =>
+  typeof value === "string";
 
 type BoardProps = {
   page: NavigationPage;
@@ -28,13 +85,22 @@ export function Board({
   onSidebarWidthChange,
 }: BoardProps) {
   const [tasks, setTasks] = useState<BoardTask[]>(
-    () => getStorage<BoardTask[] | null>(TASKS_STORAGE_KEY, null) ?? [],
+    () =>
+      getStorage<StoredBoardTask[]>(
+        TASKS_STORAGE_KEY,
+        [],
+        isStoredTaskList,
+      ).map(migrateTask),
   );
   const [activity, setActivity] = useState<ActivityEntry[]>(() =>
-    getStorage<ActivityEntry[]>(ACTIVITY_STORAGE_KEY, []),
+    getStorage<ActivityEntry[]>(
+      ACTIVITY_STORAGE_KEY,
+      [],
+      isActivityList,
+    ),
   );
   const [note, setNote] = useState(() =>
-    getStorage<string>(NOTE_STORAGE_KEY, ""),
+    getStorage<string>(NOTE_STORAGE_KEY, "", isString),
   );
 
   useEffect(() => {
@@ -100,6 +166,9 @@ export function Board({
   const deleteTask = (id: number) => {
     const task = tasks.find((item) => item.id === id);
     if (!task) return;
+    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) {
+      return;
+    }
 
     setTasks((currentTasks) => currentTasks.filter((item) => item.id !== id));
     recordActivity(`Deleted "${task.title}"`);
@@ -126,6 +195,7 @@ export function Board({
   const remainingCount = tasks.length - doneCount;
   const progress =
     tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+  const dueDateCounts = getDueDateCounts(tasks);
   const todayLabel = getTodayLabel();
 
   return (
@@ -171,6 +241,8 @@ export function Board({
           inProgressCount={inProgressCount}
           doneCount={doneCount}
           progress={progress}
+          overdueCount={dueDateCounts.overdue}
+          upcomingCount={dueDateCounts.upcoming}
         />
         <TaskBoard
           tasks={tasks}

@@ -10,13 +10,20 @@ import {
   SIDEBAR_WIDTH_STORAGE_KEY,
 } from "./utils/sidebarSettings";
 
+const isFiniteNumber = (value) =>
+  typeof value === "number" && Number.isFinite(value);
+
 function App() {
   const [activePage, setActivePage] = useState(() =>
     getNavigationPage(window.location.pathname),
   );
   const [sidebarWidth, setSidebarWidth] = useState(() =>
     clampSidebarWidth(
-      getStorage(SIDEBAR_WIDTH_STORAGE_KEY, DEFAULT_SIDEBAR_WIDTH),
+      getStorage(
+        SIDEBAR_WIDTH_STORAGE_KEY,
+        DEFAULT_SIDEBAR_WIDTH,
+        isFiniteNumber,
+      ),
     ),
   );
 

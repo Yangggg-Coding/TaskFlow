@@ -4,6 +4,8 @@ type BoardSummaryProps = {
   inProgressCount: number;
   doneCount: number;
   progress: number;
+  overdueCount: number;
+  upcomingCount: number;
 };
 
 export function BoardSummary({
@@ -12,11 +14,13 @@ export function BoardSummary({
   inProgressCount,
   doneCount,
   progress,
+  overdueCount,
+  upcomingCount,
 }: BoardSummaryProps) {
   return (
     <section
       aria-label="Task summary"
-      className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x"
     >
       <div className="px-4 py-3 sm:px-5">
         <p className="text-sm text-muted">Still on the list</p>
@@ -33,6 +37,24 @@ export function BoardSummary({
           {inProgressCount}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {inProgressCount === 1 ? "task" : "tasks"}
+          </span>
+        </p>
+      </div>
+      <div className="px-4 py-3 sm:px-5">
+        <p className="text-sm text-muted">Overdue</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight">
+          {overdueCount}
+          <span className="ml-1.5 text-sm font-normal text-muted">
+            {overdueCount === 1 ? "task" : "tasks"}
+          </span>
+        </p>
+      </div>
+      <div className="px-4 py-3 sm:px-5">
+        <p className="text-sm text-muted">Due in 7 days</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight">
+          {upcomingCount}
+          <span className="ml-1.5 text-sm font-normal text-muted">
+            {upcomingCount === 1 ? "task" : "tasks"}
           </span>
         </p>
       </div>

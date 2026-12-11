@@ -8,7 +8,7 @@ export type BoardTask = {
   id: number;
   title: string;
   detail: string;
-  time: string;
+  dueDate: string;
   status: TaskStatus;
   priority: TaskPriority;
 };

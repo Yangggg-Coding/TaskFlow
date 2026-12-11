@@ -11,9 +11,7 @@ type TaskFormProps = {
 export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
   const [title, setTitle] = useState(task?.title ?? "");
   const [detail, setDetail] = useState(task?.detail ?? "");
-  const [time, setTime] = useState(
-    task?.time === "Anytime" ? "" : (task?.time ?? ""),
-  );
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? "");
   const [priority, setPriority] = useState<TaskPriority>(
     task?.priority ?? "Medium",
   );
@@ -26,7 +24,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
     onSave({
       title: cleanTitle,
       detail: detail.trim(),
-      time: time.trim() || "Anytime",
+      dueDate,
       priority,
     });
   };
@@ -74,12 +72,11 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm font-medium">
-            Due time <span className="font-normal text-muted">optional</span>
+            Due date <span className="font-normal text-muted">optional</span>
             <input
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
-              placeholder="e.g. 2:30 PM"
-              maxLength={40}
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
               className="h-10 rounded-lg border border-border px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
             />
           </label>

@@ -8,6 +8,7 @@ TaskFlow is a task management application designed to help users organize their 
 
 - **Task Management** – Create, edit, delete, and organize tasks.
 - **Task Priorities** – Set priorities to focus on what matters most.
+- **Due Dates** – Track deadlines and see overdue and upcoming tasks.
 - **Task Tracking** – Monitor task progress and completion.
 - **Search & Filter** – Find tasks quickly and organize your workflow.
 - **Responsive Design** – Enjoy a consistent experience across different screen sizes.
@@ -18,9 +19,10 @@ TaskFlow is a task management application designed to help users organize their 
 <!-- Update this section to match the technologies actually used. -->
 
 - React
-- JavaScript
+- JavaScript and TypeScript
+- Vite
 - Tailwind CSS
-- [Add your database or backend if applicable]
+- Browser localStorage for on-device data persistence
 
 ## Getting Started
 
@@ -57,7 +59,7 @@ TaskFlow was built as a practical development project to improve skills in front
 ## Future Improvements
 
 - User authentication
-- Task deadlines and reminders
+- Reminders for task deadlines
 - Dashboard analytics
 - Team collaboration
 - Dark and light themes

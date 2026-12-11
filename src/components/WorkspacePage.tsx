@@ -10,7 +10,7 @@ import type {
   CollectionPage,
 } from "../types/board";
 import type { NavigationPage } from "../layout/Sidebar";
-import { getTodayLabel } from "../utils/dates";
+import { getDueDateCounts, getTodayLabel } from "../utils/dates";
 
 type WorkspacePageProps = {
   page: Exclude<NavigationPage, "Dashboard" | "Tasks">;
@@ -50,6 +50,7 @@ export function WorkspacePage({
   const todoCount = tasks.filter((task) => task.status === "To do").length;
   const progress =
     tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+  const { overdue, upcoming } = getDueDateCounts(tasks);
   const isCollectionPage = (
     value: WorkspacePageProps["page"],
   ): value is CollectionPage =>
@@ -133,6 +134,8 @@ export function WorkspacePage({
                 { label: "To do", value: todoCount },
                 { label: "In progress", value: inProgressCount },
                 { label: "Done", value: doneCount },
+                { label: "Overdue", value: overdue },
+                { label: "Due in 7 days", value: upcoming },
               ].map((item) => (
                 <div key={item.label} className="rounded-xl bg-page p-4">
                   <p className="text-sm text-muted">{item.label}</p>
@@ -155,7 +158,9 @@ export function WorkspacePage({
           </section>
         )}
 
-        {isCollectionPage(page) && <CollectionSection page={page} />}
+        {isCollectionPage(page) && (
+          <CollectionSection key={page} page={page} />
+        )}
 
         {page === "Setting" && (
           <SettingsPanel
@@ -172,6 +177,7 @@ export function WorkspacePage({
             </div>
             <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
               <li>Use the task filters to narrow down your list.</li>
+              <li>Set due dates to spot overdue and upcoming tasks.</li>
               <li>Drag cards between columns or use the status menu.</li>
               <li>Your tasks and notes stay saved in this browser.</li>
             </ul>

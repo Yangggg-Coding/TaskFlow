@@ -14,7 +14,11 @@ export function setStorage<T>(key: string, value: T): boolean {
 }
 
 
-export function getStorage<T>(key: string, fallback: T): T {
+export function getStorage<T>(
+  key: string,
+  fallback: T,
+  isValid: (value: unknown) => value is T,
+): T {
   try {
     const item = localStorage.getItem(key);
 
@@ -22,7 +26,15 @@ export function getStorage<T>(key: string, fallback: T): T {
       return fallback;
     }
 
-    return JSON.parse(item) as T;
+    const value: unknown = JSON.parse(item);
+    if (!isValid(value)) {
+      console.error(
+        `Invalid data stored for "${key}". Using the fallback value.`,
+      );
+      return fallback;
+    }
+
+    return value;
   } catch (error) {
     console.error(`Failed to read "${key}" from localStorage:`, error);
     return fallback;
