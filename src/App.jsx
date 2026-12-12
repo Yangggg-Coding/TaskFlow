@@ -60,6 +60,7 @@ function App() {
         page={activePage}
         sidebarWidth={sidebarWidth}
         onSidebarWidthChange={setSidebarWidth}
+        onNavigate={navigateTo}
       />
     </div>
   );

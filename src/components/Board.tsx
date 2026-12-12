@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2, Clock3, ListTodo } from "lucide-react";
+import { BoardSummary } from "./BoardSummary";
 import { TaskBoard } from "./TaskBoard";
 import { WorkspacePage } from "./WorkspacePage";
 import { getStorage, setStorage } from "../hooks/useLocalStroage";
@@ -9,7 +11,11 @@ import type {
   TaskStatus,
 } from "../types/board";
 import type { NavigationPage } from "../layout/Sidebar";
-import { isISODate } from "../utils/dates";
+import {
+  getDueDateCounts,
+  getTodayLabel,
+  isISODate,
+} from "../utils/dates";
 
 const TASKS_STORAGE_KEY = "taskflow.tasks";
 const ACTIVITY_STORAGE_KEY = "taskflow.activity";
@@ -72,12 +78,14 @@ type BoardProps = {
   page: NavigationPage;
   sidebarWidth: number;
   onSidebarWidthChange: (width: number) => void;
+  onNavigate?: (page: NavigationPage) => void;
 };
 
 export function Board({
   page,
   sidebarWidth,
   onSidebarWidthChange,
+  onNavigate,
 }: BoardProps) {
   const [tasks, setTasks] = useState<BoardTask[]>(
     () =>
@@ -180,6 +188,126 @@ export function Board({
         sidebarWidth={sidebarWidth}
         onSidebarWidthChange={onSidebarWidthChange}
       />
+    );
+  }
+
+  if (page === "Dashboard") {
+    const doneCount = tasks.filter((task) => task.status === "Done").length;
+    const inProgressCount = tasks.filter(
+      (task) => task.status === "In progress",
+    ).length;
+    const remainingCount = tasks.length - doneCount;
+    const progress =
+      tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+    const dueDateCounts = getDueDateCounts(tasks);
+    const openTasks = tasks
+      .filter((task) => task.status !== "Done")
+      .slice(-5)
+      .reverse();
+
+    const openTaskBoard = () => {
+      if (onNavigate) {
+        onNavigate("Tasks");
+        return;
+      }
+      window.history.pushState({ page: "Tasks" }, "", "/tasks");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+
+    return (
+      <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-y-auto bg-[#F7F8FA] px-4 pb-4 pt-4 sm:px-6">
+        <header className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-muted">{getTodayLabel()}</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-text">
+              Good to see you
+            </h1>
+          </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-muted">
+            Y
+          </div>
+        </header>
+
+        <div className="mt-5">
+          <BoardSummary
+            taskCount={tasks.length}
+            remainingCount={remainingCount}
+            inProgressCount={inProgressCount}
+            doneCount={doneCount}
+            progress={progress}
+            overdueCount={dueDateCounts.overdue}
+            upcomingCount={dueDateCounts.upcoming}
+          />
+        </div>
+
+        <div className="mt-4 grid min-h-[360px] flex-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,.7fr)]">
+          <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+            <div className="flex h-12 items-center justify-between border-b border-border px-4">
+              <h2 className="text-sm font-semibold text-text">Up next</h2>
+              <button
+                type="button"
+                onClick={openTaskBoard}
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                Open board
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {openTasks.length ? (
+              <div className="divide-y divide-border">
+                {openTasks.map((task) => (
+                  <button
+                    type="button"
+                    key={task.id}
+                    onClick={openTaskBoard}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-page"
+                  >
+                    {task.status === "In progress" ? (
+                      <Clock3 aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-600" />
+                    ) : (
+                      <ListTodo aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-text">{task.title}</p>
+                      {task.detail && (
+                        <p className="mt-0.5 truncate text-xs text-muted">{task.detail}</p>
+                      )}
+                    </div>
+                    <span className="rounded-md bg-page px-2 py-1 text-[11px] text-muted">
+                      {task.status}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 px-4 py-5 text-sm text-muted">
+                <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-emerald-600" />
+                Everything is complete.
+              </div>
+            )}
+          </section>
+
+          <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+            <div className="flex h-12 items-center border-b border-border px-4">
+              <h2 className="text-sm font-semibold text-text">Recent activity</h2>
+            </div>
+            {activity.length ? (
+              <div className="divide-y divide-border">
+                {activity.slice(0, 5).map((entry) => (
+                  <div key={entry.id} className="px-4 py-3">
+                    <p className="text-sm leading-5 text-text">{entry.message}</p>
+                    <p className="mt-1 text-xs text-muted">{entry.time}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="px-4 py-5 text-sm text-muted">
+                Your updates will appear here.
+              </p>
+            )}
+          </section>
+        </div>
+      </main>
     );
   }
 
