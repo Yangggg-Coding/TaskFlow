@@ -17,8 +17,8 @@ export function FilterBar({
   onSearchChange,
 }: FilterBarProps) {
   return (
-    <div className="flex items-center gap-2">
-      <label className="relative min-w-40 flex-1 sm:w-44 sm:flex-none">
+    <div className="flex items-center gap-3">
+      <label className="relative w-44 shrink-0 sm:w-52">
         <span className="sr-only">Search tasks</span>
         <Search
           aria-hidden="true"
@@ -34,7 +34,7 @@ export function FilterBar({
       </label>
       <div
         aria-label="Filter tasks"
-        className="hidden gap-0.5 rounded-md border border-white/60 bg-white/85 p-0.5 md:flex"
+        className="hidden gap-0.5 rounded-md border border-white/60 bg-white/85 p-1 md:flex"
       >
         {filters.map((item) => (
           <button

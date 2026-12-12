@@ -55,7 +55,7 @@ export function TaskBoard({
   return (
     <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="task-board-title">
       <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 bg-white/25 px-4 py-2 backdrop-blur-sm">
-        <div className="flex items-center gap-2">
+        <div className="ml-4 flex items-center gap-3 sm:ml-6">
           <h2
             id="task-board-title"
             className="text-lg font-bold tracking-tight text-text"
