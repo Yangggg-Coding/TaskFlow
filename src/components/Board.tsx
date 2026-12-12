@@ -245,7 +245,7 @@ export function Board({
           />
         </div>
 
-        <div className="mt-4 grid min-h-[360px] flex-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,.7fr)]">
+        <div className="mt-4 grid min-h-90 flex-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,.7fr)]">
           <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
             <div className="flex h-12 items-center justify-between border-b border-border px-4">
               <h2 className="text-sm font-semibold text-text">Up next</h2>

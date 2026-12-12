@@ -44,7 +44,7 @@ export function FilterBar({
             onClick={() => onFilterChange(item)}
             className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
               filter === item
-                ? "bg-[#0C66E4] text-white"
+                ? "bg-accent text-white"
                 : "text-muted hover:bg-neutral-100 hover:text-black"
             }`}
           >
