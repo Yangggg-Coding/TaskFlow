@@ -89,7 +89,7 @@ function SidebarItem({
       onClick={onSelect}
       className={`flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         active
-          ? "bg-[#E9F2FF] text-[#0C66E4]"
+          ? "bg-[#E9F2FF] text-accent"
           : "text-muted hover:bg-[#091E4224] hover:text-text"
       }`}
     >
@@ -210,7 +210,7 @@ export function SideBar({
           } focus-visible:outline-2 focus-visible:outline-black`}
         />
         <div className="mb-5 flex items-center gap-2 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0C66E4] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white">
             <LayoutGrid
               aria-hidden="true"
               className="h-5 w-5"
@@ -270,8 +270,8 @@ export function SideBar({
             onSelect={selectItem("Support")}
           />
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-border p-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-[#44546F]">
-              Y
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-muted">
+              
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">You</p>
