@@ -323,7 +323,7 @@ export function Board({
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-xs font-bold text-white">T</span>
           <span className="text-sm font-semibold text-text">TaskFlow</span>
           <span className="text-[#8590A2]">/</span>
-          <span className="text-sm text-muted">{page === "Dashboard" ? "My board" : "Tasks"}</span>
+          <span className="text-sm text-muted">Tasks</span>
         </div>
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-muted">Y</div>
       </header>
