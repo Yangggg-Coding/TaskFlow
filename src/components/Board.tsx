@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { BoardSummary } from "./BoardSummary";
 import { TaskBoard } from "./TaskBoard";
 import { WorkspacePage } from "./WorkspacePage";
 import { getStorage, setStorage } from "../hooks/useLocalStroage";
@@ -10,11 +9,7 @@ import type {
   TaskStatus,
 } from "../types/board";
 import type { NavigationPage } from "../layout/Sidebar";
-import {
-  getDueDateCounts,
-  getTodayLabel,
-  isISODate,
-} from "../utils/dates";
+import { isISODate } from "../utils/dates";
 
 const TASKS_STORAGE_KEY = "taskflow.tasks";
 const ACTIVITY_STORAGE_KEY = "taskflow.activity";
@@ -188,62 +183,18 @@ export function Board({
     );
   }
 
-  const doneCount = tasks.filter((task) => task.status === "Done").length;
-  const inProgressCount = tasks.filter(
-    (task) => task.status === "In progress",
-  ).length;
-  const remainingCount = tasks.length - doneCount;
-  const progress =
-    tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
-  const dueDateCounts = getDueDateCounts(tasks);
-  const todayLabel = getTodayLabel();
-
   return (
-    <main className="min-h-screen min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[1600px]">
-        <header className="flex items-center justify-between gap-4 border-b border-border pb-3">
-          <div className="flex items-center gap-2 text-sm text-muted">
-            <span>Personal workspace</span>
-            <span aria-hidden="true">/</span>
-            <span className="text-text">
-              {page === "Dashboard" ? "Board" : "Tasks"}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted sm:inline">
-              {todayLabel}
-            </span>
-            <div
-              aria-label="Your profile"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-black"
-            >
-              Y
-            </div>
-          </div>
-        </header>
-
-        <section className="flex flex-wrap items-end justify-between gap-4 py-5">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
-              {page === "Dashboard" ? "My board" : "Tasks"}
-            </h1>
-            <p className="mt-1.5 text-sm text-muted sm:text-base">
-              {page === "Dashboard"
-                ? "A clear view of what needs doing."
-                : "Everything you're keeping track of, in one place."}
-            </p>
-          </div>
-        </section>
-
-        <BoardSummary
-          taskCount={tasks.length}
-          remainingCount={remainingCount}
-          inProgressCount={inProgressCount}
-          doneCount={doneCount}
-          progress={progress}
-          overdueCount={dueDateCounts.overdue}
-          upcomingCount={dueDateCounts.upcoming}
-        />
+    <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-hidden bg-[#CFE1F7]">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/10 bg-white/75 px-4 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0C66E4] text-xs font-bold text-white">T</span>
+          <span className="text-sm font-semibold text-[#172B4D]">TaskFlow</span>
+          <span className="text-[#8590A2]">/</span>
+          <span className="text-sm text-[#44546F]">{page === "Dashboard" ? "My board" : "Tasks"}</span>
+        </div>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-[#44546F]">Y</div>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col">
         <TaskBoard
           tasks={tasks}
           onCreateTask={createTask}

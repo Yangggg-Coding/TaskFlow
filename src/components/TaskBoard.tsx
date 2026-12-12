@@ -53,17 +53,18 @@ export function TaskBoard({
   };
 
   return (
-    <section className="mt-5" aria-labelledby="task-board-title">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+    <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="task-board-title">
+      <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 bg-white/25 px-4 py-2 backdrop-blur-sm">
+        <div className="flex items-center gap-2">
           <h2
             id="task-board-title"
-            className="text-base font-semibold tracking-tight"
+            className="text-lg font-bold tracking-tight text-[#172B4D]"
           >
-            Tasks
+            Personal board
           </h2>
+          <span className="rounded-md bg-white/70 px-2 py-1 text-xs font-medium text-[#44546F]">Private</span>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+        <div className="flex items-center gap-2">
           <FilterBar
             filter={filter}
             search={search}
@@ -73,7 +74,7 @@ export function TaskBoard({
           <button
             type="button"
             onClick={openNewTaskForm}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-black px-3 text-sm font-medium text-white hover:bg-neutral-800"
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0C66E4] px-3 text-sm font-medium text-white shadow-sm hover:bg-[#0055CC]"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             Add task
@@ -90,7 +91,7 @@ export function TaskBoard({
         />
       )}
 
-      <div className="mt-3 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-5 pt-3">
         {(filter === "All" ? TASK_STATUSES : [filter]).map((status) => (
           <Column
             key={status}

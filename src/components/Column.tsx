@@ -25,7 +25,7 @@ export function Column({
     <section
       aria-labelledby={columnId}
       aria-label={`${status} column`}
-      className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-100 p-2.5"
+      className="max-h-full w-[272px] shrink-0 overflow-hidden rounded-xl bg-[#F1F2F4] p-2 shadow-[0_1px_2px_rgba(9,30,66,.12)]"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -33,16 +33,16 @@ export function Column({
         if (Number.isInteger(taskId)) onMoveTask(taskId, status);
       }}
     >
-      <header className="flex items-center justify-between px-1 pb-2">
-        <h3 id={columnId} className="text-sm font-semibold">
+      <header className="flex h-9 items-center justify-between px-2">
+        <h3 id={columnId} className="text-sm font-semibold text-[#172B4D]">
           {status}
         </h3>
-        <span className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-muted">
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium text-[#44546F]">
           {tasks.length}
         </span>
       </header>
 
-      <ul className="space-y-2.5">
+      <ul className="max-h-[calc(100vh-210px)] space-y-2 overflow-y-auto px-0.5 py-1">
         {tasks.map((task) => (
           <TaskCard
             key={task.id}
@@ -60,16 +60,14 @@ export function Column({
         </p>
       )}
 
-      {status === "To do" && (
-        <button
-          type="button"
-          onClick={onAddTask}
-          className="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-white hover:text-black"
-        >
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          Add a card
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onAddTask}
+        className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[#44546F] transition-colors hover:bg-[#091E4224] hover:text-[#172B4D]"
+      >
+        <Plus aria-hidden="true" className="h-4 w-4" />
+        Add a card
+      </button>
     </section>
   );
 }

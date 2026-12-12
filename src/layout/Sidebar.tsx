@@ -47,15 +47,16 @@ export type NavigationPage =
 
 const navigationGroups: { title?: string; items: NavItem[] }[] = [
   {
+    title: "Workspace",
     items: [
+      { label: "Dashboard", icon: LayoutDashboard },
       { label: "Tasks", icon: ListChecks },
       { label: "Activities", icon: Activity },
     ],
   },
   {
-    title: "Main",
+    title: "Boards",
     items: [
-      { label: "Dashboard", icon: LayoutDashboard },
       { label: "Note", icon: StickyNote },
       { label: "Products", icon: Package },
       { label: "Report", icon: BarChart3 },
@@ -86,10 +87,10 @@ function SidebarItem({
       href={navigationPaths[label]}
       aria-current={active ? "page" : undefined}
       onClick={onSelect}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         active
-          ? "bg-black text-white"
-          : "text-muted hover:bg-neutral-100 hover:text-black"
+          ? "bg-[#E9F2FF] text-[#0C66E4]"
+          : "text-muted hover:bg-[#091E4224] hover:text-text"
       }`}
     >
       <Icon aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={1.7} />
@@ -172,7 +173,7 @@ export function SideBar({
       <aside
         aria-label="Sidebar"
         style={{ width: `${sidebarWidth}px` }}
-        className={`fixed inset-y-0 left-0 z-50 flex min-h-dvh max-w-[85vw] flex-col border-r border-border bg-card px-5 py-5 text-text shadow-2xl transition-transform duration-300 ease-out sm:static sm:z-auto sm:max-w-none sm:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-dvh max-w-[85vw] flex-col border-r border-border bg-card px-3 py-4 text-text shadow-2xl transition-transform duration-300 ease-out sm:static sm:z-auto sm:max-w-none sm:shadow-none ${
           isOpen
             ? "translate-x-0"
             : "-translate-x-full invisible sm:visible sm:translate-x-0"
@@ -208,17 +209,17 @@ export function SideBar({
             isResizing ? "bg-black/20" : "hover:bg-black/10"
           } focus-visible:outline-2 focus-visible:outline-black`}
         />
-        <div className="mb-8 flex items-center gap-3 px-1">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-black text-white">
+        <div className="mb-5 flex items-center gap-2 px-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0C66E4] text-white">
             <LayoutGrid
               aria-hidden="true"
-              className="h-6 w-6"
+              className="h-5 w-5"
               strokeWidth={2.2}
             />
           </div>
           <div className="min-w-0">
-            <p className="text-lg font-bold tracking-tight">TaskFlow</p>
-            <p className="mt-0.5 text-xs text-muted">Organize your work</p>
+            <p className="text-[15px] font-bold tracking-tight">TaskFlow</p>
+            <p className="mt-0.5 text-[11px] text-muted">Personal workspace</p>
           </div>
           <button
             type="button"
@@ -268,8 +269,8 @@ export function SideBar({
             active={activeItem === "Support"}
             onSelect={selectItem("Support")}
           />
-          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-page p-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold text-black">
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-border p-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-[#44546F]">
               Y
             </div>
             <div className="min-w-0">
