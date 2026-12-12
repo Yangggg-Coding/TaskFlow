@@ -27,8 +27,18 @@ export function TaskCard({
         event.dataTransfer.setData("text/plain", String(task.id));
         event.dataTransfer.effectAllowed = "move";
       }}
-      className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+      className="group cursor-grab rounded-lg border border-transparent bg-white p-3 shadow-[0_1px_1px_rgba(9,30,66,.25),0_0_1px_rgba(9,30,66,.31)] transition hover:bg-[#F7F8F9] active:cursor-grabbing"
     >
+      <div
+        className={`mb-2 h-1.5 w-10 rounded-full ${
+          task.priority === "High"
+            ? "bg-[#F87168]"
+            : task.priority === "Medium"
+              ? "bg-[#F5CD47]"
+              : "bg-[#579DFF]"
+        }`}
+        aria-label={`${task.priority} priority`}
+      />
       <div className="flex items-start justify-between gap-3">
         <p
           className={`text-sm font-medium leading-5 ${
@@ -42,7 +52,7 @@ export function TaskCard({
             type="button"
             aria-label={`Edit ${task.title}`}
             onClick={onEdit}
-            className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+            className="rounded-md p-1 text-[#44546F] opacity-70 hover:bg-[#091E4224] hover:opacity-100"
           >
             <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
@@ -50,7 +60,7 @@ export function TaskCard({
             type="button"
             aria-label={`Delete ${task.title}`}
             onClick={onDelete}
-            className="rounded-md p-1 text-muted hover:bg-neutral-100 hover:text-black"
+            className="rounded-md p-1 text-[#44546F] opacity-70 hover:bg-[#091E4224] hover:opacity-100"
           >
             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
           </button>

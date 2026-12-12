@@ -17,7 +17,7 @@ export function FilterBar({
   onSearchChange,
 }: FilterBarProps) {
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+    <div className="flex items-center gap-2">
       <label className="relative min-w-40 flex-1 sm:w-44 sm:flex-none">
         <span className="sr-only">Search tasks</span>
         <Search
@@ -29,12 +29,12 @@ export function FilterBar({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Search cards"
-          className="h-10 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+          className="h-9 w-full rounded-md border border-white/60 bg-white/85 pl-9 pr-3 text-sm shadow-sm outline-none transition placeholder:text-[#626F86] focus:border-[#0C66E4] focus:ring-2 focus:ring-[#0C66E4]/20 sm:w-52"
         />
       </label>
       <div
         aria-label="Filter tasks"
-        className="flex gap-0.5 rounded-lg border border-border bg-white p-0.5"
+        className="hidden gap-0.5 rounded-md border border-white/60 bg-white/85 p-0.5 md:flex"
       >
         {filters.map((item) => (
           <button

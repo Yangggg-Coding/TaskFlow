@@ -30,9 +30,15 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
   };
 
   return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#091E42]/35 p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
     <form
       onSubmit={submit}
-      className="mt-4 w-full rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5"
+      className="w-full max-w-lg rounded-xl border border-border bg-white p-5 shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold">{task ? "Edit card" : "Add a card"}</h3>
@@ -113,5 +119,6 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
         </button>
       </div>
     </form>
+    </div>
   );
 }
