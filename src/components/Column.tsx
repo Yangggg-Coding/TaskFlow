@@ -25,7 +25,7 @@ export function Column({
     <section
       aria-labelledby={columnId}
       aria-label={`${status} column`}
-      className="max-h-full w-[272px] shrink-0 overflow-hidden rounded-xl bg-[#F1F2F4] p-2 shadow-[0_1px_2px_rgba(9,30,66,.12)]"
+      className="max-h-full w-68 shrink-0 overflow-hidden rounded-xl bg-page p-2 shadow-[0_1px_2px_rgba(9,30,66,.12)]"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -34,10 +34,10 @@ export function Column({
       }}
     >
       <header className="flex h-9 items-center justify-between px-2">
-        <h3 id={columnId} className="text-sm font-semibold text-[#172B4D]">
+        <h3 id={columnId} className="text-sm font-semibold text-text">
           {status}
         </h3>
-        <span className="flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium text-[#44546F]">
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium text-muted">
           {tasks.length}
         </span>
       </header>
@@ -63,7 +63,7 @@ export function Column({
       <button
         type="button"
         onClick={onAddTask}
-        className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[#44546F] transition-colors hover:bg-[#091E4224] hover:text-[#172B4D]"
+        className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-muted  transition-colors hover:bg-[#091E4224] hover:text-muted"
       >
         <Plus aria-hidden="true" className="h-4 w-4" />
         Add a card

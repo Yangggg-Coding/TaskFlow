@@ -52,7 +52,7 @@ export function TaskCard({
             type="button"
             aria-label={`Edit ${task.title}`}
             onClick={onEdit}
-            className="rounded-md p-1 text-[#44546F] opacity-70 hover:bg-[#091E4224] hover:opacity-100"
+            className="rounded-md p-1 text-muted opacity-70 hover:bg-[#091E4224] hover:opacity-100"
           >
             <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
@@ -60,7 +60,7 @@ export function TaskCard({
             type="button"
             aria-label={`Delete ${task.title}`}
             onClick={onDelete}
-            className="rounded-md p-1 text-[#44546F] opacity-70 hover:bg-[#091E4224] hover:opacity-100"
+            className="rounded-md p-1 text-muted opacity-70 hover:bg-[#091E4224] hover:opacity-100"
           >
             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
           </button>

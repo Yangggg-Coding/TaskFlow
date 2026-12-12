@@ -58,11 +58,11 @@ export function TaskBoard({
         <div className="flex items-center gap-2">
           <h2
             id="task-board-title"
-            className="text-lg font-bold tracking-tight text-[#172B4D]"
+            className="text-lg font-bold tracking-tight text-text"
           >
             Personal board
           </h2>
-          <span className="rounded-md bg-white/70 px-2 py-1 text-xs font-medium text-[#44546F]">Private</span>
+          <span className="rounded-md bg-white/70 px-2 py-1 text-xs font-medium text-muted">Private</span>
         </div>
         <div className="flex items-center gap-2">
           <FilterBar
@@ -74,7 +74,7 @@ export function TaskBoard({
           <button
             type="button"
             onClick={openNewTaskForm}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0C66E4] px-3 text-sm font-medium text-white shadow-sm hover:bg-[#0055CC]"
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-white shadow-sm hover:bg-[#0055CC]"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             Add task

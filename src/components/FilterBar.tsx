@@ -29,7 +29,7 @@ export function FilterBar({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Search cards"
-          className="h-9 w-full rounded-md border border-white/60 bg-white/85 pl-9 pr-3 text-sm shadow-sm outline-none transition placeholder:text-[#626F86] focus:border-[#0C66E4] focus:ring-2 focus:ring-[#0C66E4]/20 sm:w-52"
+          className="h-9 w-full rounded-md border border-white/60 bg-white/85 pl-9 pr-3 text-sm shadow-sm outline-none transition placeholder:text-[#626F86] focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-52"
         />
       </label>
       <div
