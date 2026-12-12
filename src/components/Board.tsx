@@ -215,17 +215,22 @@ export function Board({
     };
 
     return (
-      <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-y-auto bg-[#F7F8FA] px-4 pb-4 pt-4 sm:px-6">
+      <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-y-auto bg-[#F7F8FA] px-5 pb-5 pt-4 sm:px-7">
         <header className="flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-muted">{getTodayLabel()}</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-text">
-              Good to see you
+              Overview
             </h1>
           </div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-muted">
-            Y
-          </div>
+          <button
+            type="button"
+            onClick={openTaskBoard}
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-white shadow-sm hover:bg-[#0055CC]"
+          >
+            Open board
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
         </header>
 
         <div className="mt-5">

@@ -34,9 +34,20 @@ export function Column({
       }}
     >
       <header className="flex h-9 items-center justify-between px-2">
-        <h3 id={columnId} className="text-sm font-semibold text-text">
-          {status}
-        </h3>
+        <div className="flex items-center gap-2">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              status === "Done"
+                ? "bg-emerald-500"
+                : status === "In progress"
+                  ? "bg-amber-500"
+                  : "bg-[#579DFF]"
+            }`}
+          />
+          <h3 id={columnId} className="text-sm font-semibold text-text">
+            {status}
+          </h3>
+        </div>
         <span className="flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium text-muted">
           {tasks.length}
         </span>

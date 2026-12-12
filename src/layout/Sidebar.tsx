@@ -7,17 +7,13 @@ import {
 } from "react";
 import {
   Activity,
-  BarChart3,
   CircleHelp,
   LayoutDashboard,
   LayoutGrid,
   ListChecks,
   Menu,
-  Package,
   Settings,
   StickyNote,
-  UserRound,
-  UsersRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -55,18 +51,9 @@ const navigationGroups: { title?: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: "Boards",
+    title: "Personal",
     items: [
       { label: "Note", icon: StickyNote },
-      { label: "Products", icon: Package },
-      { label: "Report", icon: BarChart3 },
-    ],
-  },
-  {
-    title: "Record",
-    items: [
-      { label: "Team", icon: UsersRound },
-      { label: "Clients", icon: UserRound },
     ],
   },
 ];
@@ -271,7 +258,7 @@ export function SideBar({
           />
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-border p-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DFE1E6] text-xs font-bold text-muted">
-              
+              Y
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">You</p>

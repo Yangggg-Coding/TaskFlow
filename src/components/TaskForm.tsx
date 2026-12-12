@@ -31,14 +31,14 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
 
   return (
     <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-[#091E42]/35 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#091E42]/35 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
     >
     <form
       onSubmit={submit}
-      className="w-full max-w-lg rounded-xl border border-border bg-white p-5 shadow-2xl"
+      className="w-full max-w-lg rounded-xl border border-[#091E4224] bg-white p-5 shadow-[0_16px_40px_rgba(9,30,66,.24)]"
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold">{task ? "Edit card" : "Add a card"}</h3>
@@ -62,7 +62,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="What needs doing?"
-            className="h-10 rounded-lg border border-border px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+            className="h-10 rounded-md border border-border px-3 font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
           />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
@@ -73,7 +73,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
             value={detail}
             onChange={(event) => setDetail(event.target.value)}
             placeholder="Add a little context"
-            className="resize-y rounded-lg border border-border px-3 py-2 font-normal leading-5 outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+            className="resize-y rounded-md border border-border px-3 py-2 font-normal leading-5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
           />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
               type="date"
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
-              className="h-10 rounded-lg border border-border px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+              className="h-10 rounded-md border border-border px-3 font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
             />
           </label>
           <label className="grid gap-1.5 text-sm font-medium">
@@ -93,7 +93,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
               onChange={(event) =>
                 setPriority(event.target.value as TaskPriority)
               }
-              className="h-10 rounded-lg border border-border bg-white px-3 font-normal outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+              className="h-10 rounded-md border border-border bg-white px-3 font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
             >
               <option>Low</option>
               <option>Medium</option>
@@ -113,7 +113,7 @@ export function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
         </button>
         <button
           type="submit"
-          className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-[#0055CC]"
         >
           {task ? "Save changes" : "Add card"}
         </button>

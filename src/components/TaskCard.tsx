@@ -27,7 +27,7 @@ export function TaskCard({
         event.dataTransfer.setData("text/plain", String(task.id));
         event.dataTransfer.effectAllowed = "move";
       }}
-      className="group cursor-grab rounded-lg border border-transparent bg-white p-3 shadow-[0_1px_1px_rgba(9,30,66,.25),0_0_1px_rgba(9,30,66,.31)] transition hover:bg-[#F7F8F9] active:cursor-grabbing"
+      className="group cursor-grab rounded-lg border border-[#091E4224] bg-white p-3 shadow-[0_1px_2px_rgba(9,30,66,.12)] transition-shadow hover:border-[#091E4240] hover:shadow-[0_3px_8px_rgba(9,30,66,.14)] active:cursor-grabbing"
     >
       <div
         className={`mb-2 h-1.5 w-10 rounded-full ${

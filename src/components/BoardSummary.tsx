@@ -20,48 +20,48 @@ export function BoardSummary({
   return (
     <section
       aria-label="Task summary"
-      className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x"
+      className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0"
     >
-      <div className="px-4 py-3 sm:px-5">
-        <p className="text-sm text-muted">Still on the list</p>
-        <p className="mt-1 text-2xl font-semibold tracking-tight">
+      <div className="px-4 py-3">
+        <p className="text-xs font-medium text-muted">Still on the list</p>
+        <p className="mt-1 text-xl font-semibold tracking-tight text-text">
           {remainingCount}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {remainingCount === 1 ? "task" : "tasks"}
           </span>
         </p>
       </div>
-      <div className="px-4 py-3 sm:px-5">
-        <p className="text-sm text-muted">In progress</p>
-        <p className="mt-1 text-2xl font-semibold tracking-tight">
+      <div className="px-4 py-3">
+        <p className="text-xs font-medium text-muted">In progress</p>
+        <p className="mt-1 text-xl font-semibold tracking-tight text-text">
           {inProgressCount}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {inProgressCount === 1 ? "task" : "tasks"}
           </span>
         </p>
       </div>
-      <div className="px-4 py-3 sm:px-5">
-        <p className="text-sm text-muted">Overdue</p>
-        <p className="mt-1 text-2xl font-semibold tracking-tight">
+      <div className="px-4 py-3">
+        <p className="text-xs font-medium text-muted">Overdue</p>
+        <p className="mt-1 text-xl font-semibold tracking-tight text-text">
           {overdueCount}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {overdueCount === 1 ? "task" : "tasks"}
           </span>
         </p>
       </div>
-      <div className="px-4 py-3 sm:px-5">
-        <p className="text-sm text-muted">Due in 7 days</p>
-        <p className="mt-1 text-2xl font-semibold tracking-tight">
+      <div className="px-4 py-3">
+        <p className="text-xs font-medium text-muted">Due in 7 days</p>
+        <p className="mt-1 text-xl font-semibold tracking-tight text-text">
           {upcomingCount}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {upcomingCount === 1 ? "task" : "tasks"}
           </span>
         </p>
       </div>
-      <div className="px-4 py-3 sm:px-5">
+      <div className="px-4 py-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted">Finished</p>
-          <span className="text-sm font-medium text-text">
+          <p className="text-xs font-medium text-muted">Finished</p>
+          <span className="text-xs font-medium text-text">
             {doneCount} of {taskCount}
           </span>
         </div>
