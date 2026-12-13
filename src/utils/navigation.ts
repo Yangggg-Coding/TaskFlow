@@ -1,16 +1,16 @@
 import type { NavigationPage } from "../layout/Sidebar";
 
 export const navigationPaths: Record<NavigationPage, string> = {
-  Tasks: "/tasks",
-  Activities: "/activities",
-  Dashboard: "/dashboard",
-  Note: "/note",
-  Products: "/products",
-  Report: "/report",
-  Team: "/team",
-  Clients: "/clients",
-  Setting: "/setting",
-  Support: "/support",
+  Tasks: "#/tasks",
+  Activities: "#/activities",
+  Dashboard: "#/dashboard",
+  Note: "#/note",
+  Products: "#/products",
+  Report: "#/report",
+  Team: "#/team",
+  Clients: "#/clients",
+  Setting: "#/setting",
+  Support: "#/support",
 };
 
 const navigationPages: NavigationPage[] = [
@@ -26,11 +26,16 @@ const navigationPages: NavigationPage[] = [
   "Support",
 ];
 
-export function getNavigationPage(pathname: string): NavigationPage {
-  const normalizedPath = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+export function getNavigationPage(locationValue: string): NavigationPage {
+  const hashPath = locationValue.includes("#")
+    ? locationValue.slice(locationValue.indexOf("#") + 1)
+    : locationValue;
+  const normalizedPath =
+    (`/${hashPath.replace(/^\/+/, "")}`).replace(/\/+$/, "").toLowerCase() || "/";
   return (
-    navigationPages.find(
-      (page) => navigationPaths[page] === normalizedPath,
-    ) ?? "Dashboard"
+    navigationPages.find((page) => {
+      const pagePath = navigationPaths[page].replace(/^#/, "");
+      return pagePath === normalizedPath;
+    }) ?? "Dashboard"
   );
 }

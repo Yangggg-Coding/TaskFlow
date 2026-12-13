@@ -15,7 +15,7 @@ const isFiniteNumber = (value) =>
 
 function App() {
   const [activePage, setActivePage] = useState(() =>
-    getNavigationPage(window.location.pathname),
+    getNavigationPage(window.location.hash),
   );
   const [sidebarWidth, setSidebarWidth] = useState(() =>
     clampSidebarWidth(
@@ -33,17 +33,17 @@ function App() {
 
   useEffect(() => {
     const syncPageWithUrl = () => {
-      setActivePage(getNavigationPage(window.location.pathname));
+      setActivePage(getNavigationPage(window.location.hash));
     };
 
-    window.addEventListener("popstate", syncPageWithUrl);
-    return () => window.removeEventListener("popstate", syncPageWithUrl);
+    window.addEventListener("hashchange", syncPageWithUrl);
+    return () => window.removeEventListener("hashchange", syncPageWithUrl);
   }, []);
 
   const navigateTo = (page) => {
     const path = navigationPaths[page];
-    if (window.location.pathname !== path) {
-      window.history.pushState({ page }, "", path);
+    if (window.location.hash !== path) {
+      window.location.hash = path;
     }
     setActivePage(page);
   };
