@@ -155,7 +155,7 @@ export function WorkspacePage({
                 {notes.map((noteEntry) => (
                   <article
                     key={noteEntry.id}
-                    className="h-fit w-fit min-w-[220px] max-w-full rounded-2xl border border-border bg-card p-5 sm:max-w-[520px]"
+                    className="h-fit w-fit min-w-55 max-w-full rounded-2xl border border-border bg-card p-5 sm:max-w-130"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <time
@@ -176,7 +176,7 @@ export function WorkspacePage({
                         <Trash2 aria-hidden="true" className="h-4 w-4" />
                       </button>
                     </div>
-                    <p className="mt-3 max-w-full whitespace-pre-wrap break-words text-sm leading-6 text-text">
+                    <p className="mt-3 max-w-full whitespace-pre-wrap wrap-break-word text-sm leading-6 text-text">
                       {noteEntry.text}
                     </p>
                   </article>
