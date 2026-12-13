@@ -132,7 +132,7 @@ export function WorkspacePage({
                 value={noteDraft}
                 onChange={(event) => setNoteDraft(event.target.value)}
                 placeholder="Write something you want to remember..."
-                rows={5}
+                rows={4}
                 className="mt-3 w-full resize-y rounded-xl border border-border bg-page/50 p-4 text-sm leading-6 outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
               />
               <div className="mt-3 flex items-center justify-between gap-3">
@@ -151,11 +151,11 @@ export function WorkspacePage({
             </form>
 
             {notes.length > 0 ? (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid items-start gap-3 lg:grid-cols-2">
                 {notes.map((noteEntry) => (
                   <article
                     key={noteEntry.id}
-                    className="rounded-2xl border border-border bg-card p-5"
+                    className="h-fit rounded-2xl border border-border bg-card p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <time
