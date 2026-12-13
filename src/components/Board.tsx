@@ -7,6 +7,7 @@ import { getStorage, setStorage } from "../hooks/useLocalStroage";
 import type {
   ActivityEntry,
   BoardTask,
+  NoteEntry,
   TaskDraft,
   TaskStatus,
 } from "../types/board";
@@ -74,6 +75,25 @@ const isActivityList = (value: unknown): value is ActivityEntry[] =>
 const isString = (value: unknown): value is string =>
   typeof value === "string";
 
+const isNoteEntry = (value: unknown): value is NoteEntry => {
+  if (typeof value !== "object" || value === null) return false;
+  const note = value as Record<string, unknown>;
+
+  return (
+    typeof note.id === "number" &&
+    Number.isFinite(note.id) &&
+    typeof note.text === "string" &&
+    typeof note.createdAt === "string" &&
+    Number.isFinite(Date.parse(note.createdAt))
+  );
+};
+
+const isNoteList = (value: unknown): value is NoteEntry[] =>
+  Array.isArray(value) && value.every(isNoteEntry);
+
+const isStoredNotes = (value: unknown): value is NoteEntry[] | string =>
+  isNoteList(value) || isString(value);
+
 type BoardProps = {
   page: NavigationPage;
   sidebarWidth: number;
@@ -102,9 +122,27 @@ export function Board({
       isActivityList,
     ),
   );
-  const [note, setNote] = useState(() =>
-    getStorage<string>(NOTE_STORAGE_KEY, "", isString),
-  );
+  const [notes, setNotes] = useState<NoteEntry[]>(() => {
+    const stored = getStorage<NoteEntry[] | string>(
+      NOTE_STORAGE_KEY,
+      [],
+      isStoredNotes,
+    );
+
+    if (isString(stored)) {
+      return stored.trim()
+        ? [
+            {
+              id: Date.now(),
+              text: stored,
+              createdAt: new Date().toISOString(),
+            },
+          ]
+        : [];
+    }
+
+    return stored;
+  });
 
   useEffect(() => {
     setStorage(TASKS_STORAGE_KEY, tasks);
@@ -115,8 +153,8 @@ export function Board({
   }, [activity]);
 
   useEffect(() => {
-    setStorage(NOTE_STORAGE_KEY, note);
-  }, [note]);
+    setStorage(NOTE_STORAGE_KEY, notes);
+  }, [notes]);
 
   useEffect(() => {
     document.title = `${page} | TaskFlow`;
@@ -177,14 +215,35 @@ export function Board({
     recordActivity(`Deleted "${task.title}"`);
   };
 
+  const addNote = (text: string) => {
+    const trimmedText = text.trim();
+    if (!trimmedText) return;
+
+    setNotes((currentNotes) => [
+      {
+        id: Date.now(),
+        text: trimmedText,
+        createdAt: new Date().toISOString(),
+      },
+      ...currentNotes,
+    ]);
+  };
+
+  const deleteNote = (id: number) => {
+    setNotes((currentNotes) =>
+      currentNotes.filter((noteEntry) => noteEntry.id !== id),
+    );
+  };
+
   if (page !== "Dashboard" && page !== "Tasks") {
     return (
       <WorkspacePage
         page={page}
         tasks={tasks}
         activity={activity}
-        note={note}
-        onNoteChange={setNote}
+        notes={notes}
+        onAddNote={addNote}
+        onDeleteNote={deleteNote}
         sidebarWidth={sidebarWidth}
         onSidebarWidthChange={onSidebarWidthChange}
       />

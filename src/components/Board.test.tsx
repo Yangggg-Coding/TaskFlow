@@ -3,10 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Board } from "./Board";
 
-function renderBoard() {
+function renderBoard(page: "Tasks" | "Note" = "Tasks") {
   return render(
     <Board
-      page="Tasks"
+      page={page}
       sidebarWidth={240}
       onSidebarWidthChange={() => {}}
     />,
@@ -80,6 +80,25 @@ describe("task board", () => {
     await user.type(screen.getByPlaceholderText("Search cards"), "holiday");
     expect(screen.getByText("Book trip")).toBeInTheDocument();
     expect(screen.queryByText("Pay rent")).not.toBeInTheDocument();
+  });
+
+  it("adds multiple dated notes and deletes one", async () => {
+    const user = userEvent.setup();
+    renderBoard("Note");
+
+    const noteInput = screen.getByLabelText("Add a new note");
+    await user.type(noteInput, "Remember to send the launch email");
+    await user.click(screen.getByRole("button", { name: "Add note" }));
+    await user.type(noteInput, "Review the project roadmap");
+    await user.click(screen.getByRole("button", { name: "Add note" }));
+
+    expect(screen.getByText("Remember to send the launch email")).toBeInTheDocument();
+    expect(screen.getByText("Review the project roadmap")).toBeInTheDocument();
+    expect(screen.getAllByRole("time")).toHaveLength(2);
+
+    const deleteButtons = screen.getAllByRole("button", { name: "Delete note" });
+    await user.click(deleteButtons[0]);
+    expect(screen.queryByText("Review the project roadmap")).not.toBeInTheDocument();
   });
 
   it("requires confirmation before deleting a task", async () => {

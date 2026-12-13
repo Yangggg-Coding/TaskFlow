@@ -10,8 +10,9 @@ function renderCollectionPage(page: CollectionPage) {
       page={page}
       tasks={[]}
       activity={[]}
-      note=""
-      onNoteChange={() => {}}
+      notes={[]}
+      onAddNote={() => {}}
+      onDeleteNote={() => {}}
       sidebarWidth={240}
       onSidebarWidthChange={() => {}}
     />

@@ -1,13 +1,17 @@
 import {
   Activity,
   LifeBuoy,
+  Plus,
+  Trash2,
 } from "lucide-react";
+import { useState } from "react";
 import { CollectionSection } from "./CollectionSection";
 import { SettingsPanel } from "./SettingsPanel";
 import type {
   ActivityEntry,
   BoardTask,
   CollectionPage,
+  NoteEntry,
 } from "../types/board";
 import type { NavigationPage } from "../layout/Sidebar";
 import { getDueDateCounts, getTodayLabel } from "../utils/dates";
@@ -16,8 +20,9 @@ type WorkspacePageProps = {
   page: Exclude<NavigationPage, "Dashboard" | "Tasks">;
   tasks: BoardTask[];
   activity: ActivityEntry[];
-  note: string;
-  onNoteChange: (note: string) => void;
+  notes: NoteEntry[];
+  onAddNote: (text: string) => void;
+  onDeleteNote: (id: number) => void;
   sidebarWidth: number;
   onSidebarWidthChange: (width: number) => void;
 };
@@ -37,11 +42,13 @@ export function WorkspacePage({
   page,
   tasks,
   activity,
-  note,
-  onNoteChange,
+  notes,
+  onAddNote,
+  onDeleteNote,
   sidebarWidth,
   onSidebarWidthChange,
 }: WorkspacePageProps) {
+  const [noteDraft, setNoteDraft] = useState("");
   const todayLabel = getTodayLabel();
   const doneCount = tasks.filter((task) => task.status === "Done").length;
   const inProgressCount = tasks.filter(
@@ -108,22 +115,81 @@ export function WorkspacePage({
         )}
 
         {page === "Note" && (
-          <section className="w-full rounded-2xl border border-border bg-card p-5">
-            <label htmlFor="workspace-note" className="text-sm font-semibold">
-              Your note
-            </label>
-            <textarea
-              id="workspace-note"
-              value={note}
-              onChange={(event) => onNoteChange(event.target.value)}
-              placeholder="Write something you want to remember..."
-              rows={6}
-              className="mt-3 w-full resize-y rounded-xl border border-border bg-page/50 p-4 text-sm leading-6 outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
-            />
-            <p className="mt-2 text-xs text-muted">
-              Saved automatically on this device.
-            </p>
-          </section>
+          <div className="space-y-4">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                onAddNote(noteDraft);
+                setNoteDraft("");
+              }}
+              className="w-full rounded-2xl border border-border bg-card p-5"
+            >
+              <label htmlFor="workspace-note" className="text-sm font-semibold">
+                Add a new note
+              </label>
+              <textarea
+                id="workspace-note"
+                value={noteDraft}
+                onChange={(event) => setNoteDraft(event.target.value)}
+                placeholder="Write something you want to remember..."
+                rows={5}
+                className="mt-3 w-full resize-y rounded-xl border border-border bg-page/50 p-4 text-sm leading-6 outline-none focus:border-accent focus:ring-2 focus:ring-accent/10"
+              />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="text-xs text-muted">
+                  Notes are saved automatically on this device.
+                </p>
+                <button
+                  type="submit"
+                  disabled={!noteDraft.trim()}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" />
+                  Add note
+                </button>
+              </div>
+            </form>
+
+            {notes.length > 0 ? (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {notes.map((noteEntry) => (
+                  <article
+                    key={noteEntry.id}
+                    className="rounded-2xl border border-border bg-card p-5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <time
+                        dateTime={noteEntry.createdAt}
+                        className="text-xs font-medium text-muted"
+                      >
+                        {new Date(noteEntry.createdAt).toLocaleString([], {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </time>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteNote(noteEntry.id)}
+                        aria-label="Delete note"
+                        className="rounded-md p-1.5 text-muted transition-colors hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text">
+                      {noteEntry.text}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <section className="w-full rounded-2xl border border-dashed border-border bg-card px-5 py-10 text-center">
+                <p className="text-sm text-muted">
+                  No notes yet. Add your first one above.
+                </p>
+              </section>
+            )}
+          </div>
         )}
 
         {page === "Report" && (

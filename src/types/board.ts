@@ -21,4 +21,10 @@ export type ActivityEntry = {
   time: string;
 };
 
+export type NoteEntry = {
+  id: number;
+  text: string;
+  createdAt: string;
+};
+
 export type CollectionPage = "Products" | "Team" | "Clients";
